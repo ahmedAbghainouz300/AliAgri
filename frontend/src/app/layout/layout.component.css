@@ -10,7 +10,6 @@
 .sidebar {
   width: 264px;
   background-color: #0E3B2B;
-  /* Path to your background image */
   background-image: url('../../assets/backgrounds/sidebar_background.png');
   background-size: cover;
   background-position: center;
@@ -22,7 +21,6 @@
   overflow: hidden;
 }
 
-/* Dark overlay for readability */
 .sidebar::before {
   content: '';
   position: absolute;
@@ -31,7 +29,6 @@
   z-index: 0;
 }
 
-/* Ensure content is above overlay */
 .sidebar-brand,
 .sidebar-nav,
 .sidebar-footer {

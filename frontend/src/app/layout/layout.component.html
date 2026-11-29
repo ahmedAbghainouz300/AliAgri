@@ -75,6 +75,11 @@
           <lucide-icon [img]="icons.Bell" size="20"></lucide-icon>
           <span class="notification-dot"></span>
         </button>
+
+        <button class="icon-btn" (click)="logout()" title="Déconnexion" style="color: var(--color-danger);">
+          <lucide-icon [img]="icons.LogOut" size="20"></lucide-icon>
+        </button>
+
         <div class="user-profile">
           <div class="avatar">H</div>
           <div class="user-info">

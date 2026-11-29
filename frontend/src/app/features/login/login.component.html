@@ -1,0 +1,35 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"></path>
+          <path d="M5 19c3-5 6-8 10-10"></path>
+        </svg>
+      </div>
+      <h1>AliAgri</h1>
+      <p>Connectez-vous à votre espace</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" class="login-form">
+      <div class="form-group">
+        <label>Nom d'utilisateur</label>
+        <input type="text" [(ngModel)]="username" name="username" placeholder="admin" />
+      </div>
+
+      <div class="form-group">
+        <label>Mot de passe</label>
+        <input type="password" [(ngModel)]="password" name="password" placeholder="••••••••" />
+      </div>
+
+      @if (error) {
+      <div class="error-message">{{ error }}</div>
+      }
+
+      <button type="submit" class="login-btn" [disabled]="loading">
+        {{ loading ? 'Connexion en cours...' : 'Se connecter' }}
+      </button>
+    </form>
+  </div>
+</div>
