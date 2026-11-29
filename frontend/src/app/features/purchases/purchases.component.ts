@@ -6,7 +6,8 @@ import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { ConfirmationService } from 'primeng/api';
+import { ToastModule } from 'primeng/toast';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import {
   PurchaseService,
   PurchaseResponse,
@@ -16,6 +17,13 @@ import {
   ProviderService,
   Provider,
 } from '../../core/services/provider.service';
+
+interface CartItem {
+  productId: number;
+  productName: string;
+  quantity: number;
+  price: number;
+}
 
 @Component({
   selector: 'app-purchases',
@@ -28,8 +36,9 @@ import {
     DropdownModule,
     InputNumberModule,
     ConfirmDialogModule,
+    ToastModule,
   ],
-  providers: [ConfirmationService],
+  providers: [ConfirmationService, MessageService],
   templateUrl: './purchases.component.html',
   styleUrl: './purchases.component.css',
 })
@@ -38,9 +47,11 @@ export class PurchasesComponent implements OnInit {
   private productService = inject(ProductService);
   private providerService = inject(ProviderService);
   private confirmationService = inject(ConfirmationService);
+  private messageService = inject(MessageService);
 
   purchases: PurchaseResponse[] = [];
   loading = true;
+  saving = false;
 
   // Modal Data
   displayModal = false;
@@ -48,7 +59,7 @@ export class PurchasesComponent implements OnInit {
   products: Product[] = [];
 
   selectedProviderId: number | null = null;
-  currentItems: any[] = [];
+  currentItems: CartItem[] = [];
 
   // Add item form
   selectedProductId: number | null = null;
@@ -60,9 +71,21 @@ export class PurchasesComponent implements OnInit {
   }
 
   loadData() {
-    this.purchaseService.getPurchases().subscribe((data) => {
-      this.purchases = data;
-      this.loading = false;
+    this.loading = true;
+    this.purchaseService.getPurchases().subscribe({
+      next: (data) => {
+        this.purchases = data;
+        this.loading = false;
+      },
+      error: (err) => {
+        this.loading = false;
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Erreur',
+          detail: 'Impossible de charger les achats.',
+        });
+        console.error(err);
+      },
     });
   }
 
@@ -70,6 +93,7 @@ export class PurchasesComponent implements OnInit {
     this.displayModal = true;
     this.selectedProviderId = null;
     this.currentItems = [];
+    this.saving = false;
 
     this.providerService
       .getProviders()
@@ -86,7 +110,7 @@ export class PurchasesComponent implements OnInit {
     if (!prod) return;
 
     this.currentItems.push({
-      productId: prod.id,
+      productId: prod.id!,
       productName: prod.name,
       quantity: this.selectedQuantity,
       price: this.selectedPrice,
@@ -101,7 +125,7 @@ export class PurchasesComponent implements OnInit {
     this.currentItems.splice(index, 1);
   }
 
-  getTotal() {
+  getTotal(): number {
     return this.currentItems.reduce(
       (acc, item) => acc + item.quantity * item.price,
       0,
@@ -109,7 +133,14 @@ export class PurchasesComponent implements OnInit {
   }
 
   savePurchase() {
-    if (!this.selectedProviderId || this.currentItems.length === 0) return;
+    if (
+      !this.selectedProviderId ||
+      this.currentItems.length === 0 ||
+      this.saving
+    )
+      return;
+
+    this.saving = true;
 
     const request = {
       providerId: this.selectedProviderId,
@@ -122,24 +153,57 @@ export class PurchasesComponent implements OnInit {
 
     this.purchaseService.createPurchase(request).subscribe({
       next: (newPurchase) => {
+        this.saving = false;
         this.purchases.unshift(newPurchase);
         this.displayModal = false;
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Succès',
+          detail: 'Achat enregistré avec succès.',
+        });
       },
       error: (err) => {
-        console.error(err);
-        alert("Erreur lors de l'enregistrement de l'achat.");
+        this.saving = false;
+        console.error('Erreur achat:', err);
+        // This will show you EXACTLY why the backend rejected it
+        const msg =
+          err.error?.message ||
+          err.message ||
+          "Erreur lors de l'enregistrement de l'achat.";
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Erreur Backend',
+          detail: msg,
+          life: 8000,
+        });
       },
     });
   }
 
   deletePurchase(purchase: PurchaseResponse) {
     this.confirmationService.confirm({
-      message: `Voulez-vous supprimer l'achat #${purchase.id} ?`,
+      message: `Voulez-vous supprimer l'achat #${purchase.id} ? Cette action est définitive.`,
       header: 'Confirmation',
       icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Supprimer',
+      rejectLabel: 'Annuler',
       accept: () => {
-        this.purchaseService.deletePurchase(purchase.id).subscribe(() => {
-          this.purchases = this.purchases.filter((p) => p.id !== purchase.id);
+        this.purchaseService.deletePurchase(purchase.id).subscribe({
+          next: () => {
+            this.purchases = this.purchases.filter((p) => p.id !== purchase.id);
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Succès',
+              detail: 'Achat supprimé.',
+            });
+          },
+          error: () => {
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Erreur',
+              detail: 'Suppression impossible.',
+            });
+          },
         });
       },
     });

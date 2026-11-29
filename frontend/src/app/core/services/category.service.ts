@@ -3,9 +3,13 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Category } from './product.service';
 
-@Injectable({
-  providedIn: 'root',
-})
+export interface CategoryPayload {
+  name: string;
+  description?: string;
+  active?: boolean;
+}
+
+@Injectable({ providedIn: 'root' })
 export class CategoryService {
   private http = inject(HttpClient);
   private apiUrl = '/api/categories';
@@ -14,11 +18,11 @@ export class CategoryService {
     return this.http.get<Category[]>(this.apiUrl);
   }
 
-  createCategory(category: Category): Observable<Category> {
+  createCategory(category: CategoryPayload): Observable<Category> {
     return this.http.post<Category>(this.apiUrl, category);
   }
 
-  updateCategory(id: number, category: Category): Observable<Category> {
+  updateCategory(id: number, category: CategoryPayload): Observable<Category> {
     return this.http.put<Category>(`${this.apiUrl}/${id}`, category);
   }
 

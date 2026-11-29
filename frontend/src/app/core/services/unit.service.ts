@@ -3,9 +3,11 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Unit } from './product.service';
 
-@Injectable({
-  providedIn: 'root',
-})
+export interface UnitPayload {
+  name: string;
+}
+
+@Injectable({ providedIn: 'root' })
 export class UnitService {
   private http = inject(HttpClient);
   private apiUrl = '/api/units';
@@ -14,12 +16,12 @@ export class UnitService {
     return this.http.get<Unit[]>(this.apiUrl);
   }
 
-  createUnit(unit: Unit): Observable<Unit> {
-    return this.http.post<Unit>(this.apiUrl, unit);
+  createUnit(unit: UnitPayload): Observable<Unit> {
+    return this.http.post<Unit>(this.apiUrl, { name: unit.name });
   }
 
-  updateUnit(id: number, unit: Unit): Observable<Unit> {
-    return this.http.put<Unit>(`${this.apiUrl}/${id}`, unit);
+  updateUnit(id: number, unit: UnitPayload): Observable<Unit> {
+    return this.http.put<Unit>(`${this.apiUrl}/${id}`, { name: unit.name });
   }
 
   deleteUnit(id: number): Observable<void> {

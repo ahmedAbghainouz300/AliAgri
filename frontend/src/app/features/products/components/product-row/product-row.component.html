@@ -1,12 +1,35 @@
 <td>
-  <div class="fw-bold">{{ product.name }}</div>
-  <div class="license-text">{{ product.licenseNumber }}</div>
+  <div class="product-cell">
+    <div class="row-icon"><i class="pi pi-box"></i></div>
+    <div class="product-text">
+      <div class="name">{{ product.name }}</div>
+      <div class="license-text">{{ product.licenseNumber }}</div>
+    </div>
+  </div>
 </td>
-<td>{{ product.stockQuantity }} {{ product.unit }}</td>
+<td>
+  @if (categoryName) {
+  <span class="cat-pill">{{ categoryName }}</span>
+  } @else {
+  <span class="dash">—</span>
+  }
+</td>
+<td>
+  <span class="stock" [class.warning]="getStatus() === 'warning'" [class.danger]="getStatus() === 'danger'">
+    {{ product.stockQuantity }}
+  </span>
+  <span class="unit">{{ unitName }}</span>
+</td>
 <td>
   <app-status-badge [status]="getStatus()" [text]="getStatusText()"></app-status-badge>
 </td>
-<td class="text-end">
-  <button class="btn btn-secondary btn-sm me-2" (click)="onEdit()">Modifier</button>
-  <button class="btn btn-danger btn-sm" (click)="onDelete()">Supprimer</button>
+<td class="col-actions">
+  <div class="action-buttons">
+    <button type="button" class="btn btn-secondary btn-sm" (click)="onEdit()">
+      <i class="pi pi-pencil"></i> Modifier
+    </button>
+    <button type="button" class="btn btn-danger btn-sm" (click)="onDelete()">
+      <i class="pi pi-trash"></i> Supprimer
+    </button>
+  </div>
 </td>

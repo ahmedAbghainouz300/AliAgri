@@ -1,135 +1,229 @@
-/* =========================================
-   0. IMPORTS & LOCAL FONTS
-   ========================================= */
+
+/* =========================================================
+   ALIAGRI — GLOBAL DESIGN SYSTEM
+   Angular + PrimeNG
+   ========================================================= */
+
 @import "primeicons/primeicons.css";
+
+/* =========================================================
+   1. LOCAL FONTS
+   ========================================================= */
 
 @font-face {
   font-family: 'Plus Jakarta Sans';
   src: url('./assets/fonts/PlusJakartaSans-Regular.ttf') format('truetype');
   font-weight: 400;
-  font-style: normal;
   font-display: swap;
 }
+
 @font-face {
   font-family: 'Plus Jakarta Sans';
   src: url('./assets/fonts/PlusJakartaSans-Medium.ttf') format('truetype');
   font-weight: 500;
-  font-style: normal;
   font-display: swap;
 }
+
 @font-face {
   font-family: 'Plus Jakarta Sans';
   src: url('./assets/fonts/PlusJakartaSans-Bold.ttf') format('truetype');
   font-weight: 700;
-  font-style: normal;
   font-display: swap;
 }
+
 @font-face {
   font-family: 'Plus Jakarta Sans';
   src: url('./assets/fonts/PlusJakartaSans-ExtraBold.ttf') format('truetype');
   font-weight: 800;
-  font-style: normal;
   font-display: swap;
 }
 
-/* =========================================
-   1. DESIGN SYSTEM VARIABLES
-   ========================================= */
+
+/* =========================================================
+   2. DESIGN SYSTEM VARIABLES
+   ========================================================= */
+
 :root {
-  --color-primary: #15803D;       
-  --color-primary-hover: #166534; 
-  --color-sidebar: #0E3B2B;       
+  /* Brand */
+  --color-primary: #15803D;
+  --color-primary-hover: #166534;
+  --color-sidebar: #0E3B2B;
   --color-sidebar-hover: rgba(255, 255, 255, 0.08);
 
-  --color-background: #F6F5F0;    
-  --color-surface: #FFFFFF;       
-  --color-surface-hover: #F8FAF5; 
+  /* Backgrounds */
+  --color-background: #F6F5F0;
+  --color-surface: #FFFFFF;
+  --color-surface-hover: #F8FAF5;
 
-  --color-text: #12261C;          
+  /* Typography */
+  --color-text: #12261C;
   --color-text-secondary: #5B6B62;
   --color-text-muted: #89938B;
 
-  --color-border: #E6E8E0;        
+  /* Borders */
+  --color-border: #E6E8E0;
 
+  /* Status colors */
   --color-success: #15803D;
   --color-success-bg: #DCFCE7;
+
   --color-warning: #D97706;
   --color-warning-bg: #FEF3C7;
+
   --color-danger: #DC2626;
   --color-danger-bg: #FEE2E2;
 
+  --color-info: #2563EB;
+  --color-info-bg: #DBEAFE;
+
+  /* Layout */
   --sidebar-width: 264px;
+
+  /* Radius */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
+
+  /* Shadows */
   --shadow-card: 0 1px 2px rgba(18, 38, 28, 0.04);
+
+  --shadow-dropdown:
+    0 12px 30px rgba(18, 38, 28, 0.12);
+
+  --shadow-dialog:
+    0 24px 48px -12px rgba(0, 0, 0, 0.18);
+
+  --shadow-toast:
+    0 8px 24px rgba(18, 38, 28, 0.10),
+    0 2px 6px rgba(18, 38, 28, 0.04);
 }
 
-/* =========================================
-   2. GLOBAL RESET & BASE
-   ========================================= */
+
+/* =========================================================
+   3. GLOBAL RESET & BASE
+   ========================================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
 body {
   background-color: var(--color-background);
   color: var(--color-text);
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  margin: 0;
+
+  font-family:
+    'Plus Jakarta Sans',
+    system-ui,
+    -apple-system,
+    sans-serif;
+
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* =========================================
-   3. BUTTONS
-   ========================================= */
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+
+/* =========================================================
+   4. BUTTONS
+   ========================================================= */
+
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
+
   height: 44px;
   padding: 0 20px;
-  border-radius: var(--radius-md);
-  font-weight: 600;
-  font-size: 14px;
-  cursor: pointer;
+
   border: none;
-  transition: all 0.2s ease;
-  gap: 8px;
+  border-radius: var(--radius-md);
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 }
 
 .btn-primary {
   background-color: var(--color-primary);
-  color: white;
-  box-shadow: 0 4px 12px rgba(21, 128, 61, 0.2);
+  color: #FFFFFF;
+
+  box-shadow: 0 4px 12px rgba(21, 128, 61, 0.16);
 }
-.btn-primary:hover { background-color: var(--color-primary-hover); transform: translateY(-1px); }
+
+.btn-primary:hover {
+  background-color: var(--color-primary-hover);
+  transform: translateY(-1px);
+}
 
 .btn-secondary {
   background-color: var(--color-surface);
   color: var(--color-text);
+
   border: 1px solid var(--color-border);
 }
-.btn-secondary:hover { background-color: var(--color-background); }
+
+.btn-secondary:hover {
+  background-color: var(--color-background);
+}
 
 .btn-danger {
   background-color: var(--color-danger-bg);
   color: var(--color-danger);
+
   border: 1px solid #FECACA;
 }
-.btn-danger:hover { background-color: #FEE2E2; }
 
-.btn-sm { height: 36px; padding: 0 14px; font-size: 13px; border-radius: 10px; }
-
-/* =========================================
-   4. CARDS & CONTAINERS
-   ========================================= */
-.card {
-  background-color: var(--color-surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  border: 1px solid var(--color-border);
+.btn-danger:hover {
+  background-color: #FEE2E2;
 }
 
-/* =========================================
-   5. TABLES
-   ========================================= */
+.btn-sm {
+  height: 36px;
+  padding: 0 14px;
+
+  font-size: 13px;
+  border-radius: 10px;
+}
+
+
+/* =========================================================
+   5. CARDS & CONTAINERS
+   ========================================================= */
+
+.card {
+  background-color: var(--color-surface);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+
+  box-shadow: var(--shadow-card);
+}
+
+
+/* =========================================================
+   6. TABLES
+   ========================================================= */
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -143,77 +237,137 @@ thead tr {
 
 th {
   padding: 14px 20px;
-  font-size: 12px;
-  text-transform: uppercase;
+
   color: var(--color-text-secondary);
-  letter-spacing: 0.05em;
+
+  font-size: 12px;
   font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 tbody tr {
   border-bottom: 1px solid var(--color-border);
-  transition: background-color 0.2s;
+
+  transition: background-color 0.2s ease;
 }
-tbody tr:hover { background-color: var(--color-surface-hover); }
+
+tbody tr:hover {
+  background-color: var(--color-surface-hover);
+}
 
 td {
   padding: 18px 20px;
-  font-size: 14px;
+
   color: var(--color-text);
+  font-size: 14px;
+
   vertical-align: middle;
 }
 
-/* =========================================
-   6. BADGES
-   ========================================= */
+
+/* =========================================================
+   7. STATUS BADGES
+   ========================================================= */
+
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+
   height: 30px;
   padding: 0 12px;
+
   border-radius: 999px;
+
   font-size: 13px;
   font-weight: 700;
 }
 
-.badge .dot { width: 8px; height: 8px; border-radius: 50%; }
+.badge .dot {
+  width: 8px;
+  height: 8px;
 
-.badge-success { background: var(--color-success-bg); color: var(--color-success); }
-.badge-success .dot { background: var(--color-success); }
+  border-radius: 50%;
+}
 
-.badge-warning { background: var(--color-warning-bg); color: var(--color-warning); }
-.badge-warning .dot { background: var(--color-warning); }
+.badge-success {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
 
-.badge-danger { background: var(--color-danger-bg); color: var(--color-danger); }
-.badge-danger .dot { background: var(--color-danger); }
+.badge-success .dot {
+  background: var(--color-success);
+}
 
-/* =========================================
-   7. FORMS & INPUTS (Native only!)
-   ========================================= */
-.form-group { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.form-group label { font-size: 13px; font-weight: 700; color: var(--color-text); }
+.badge-warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.badge-warning .dot {
+  background: var(--color-warning);
+}
+
+.badge-danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.badge-danger .dot {
+  background: var(--color-danger);
+}
+
+
+/* =========================================================
+   8. FORMS & INPUTS
+   ========================================================= */
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  min-width: 0;
+}
+
+.form-group label {
+  color: var(--color-text);
+
+  font-size: 13px;
+  font-weight: 700;
+}
 
 input.form-control,
 input.p-inputtext,
 textarea.p-inputtext {
   width: 100%;
   height: 44px;
+
   padding: 0 16px;
-  border-radius: var(--radius-md);
+
+  background: var(--color-surface);
+
   border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  color: var(--color-text);
+
   font-size: 14px;
   font-family: inherit;
-  color: var(--color-text);
-  background: var(--color-surface);
-  transition: border-color .2s, box-shadow .2s;
-  box-sizing: border-box;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 input.form-control:focus,
-input.p-inputtext:focus {
+input.p-inputtext:focus,
+textarea.p-inputtext:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(21,128,61,.1);
+
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.10);
+
   outline: none;
 }
 
@@ -222,206 +376,345 @@ input.p-inputtext:focus {
   grid-template-columns: 1fr 1fr;
   gap: 16px;
 }
+
 .modal-form {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-/* =========================================
-   FILTER BAR LAYOUT
-   ========================================= */
+
+/* =========================================================
+   9. FILTER BAR
+   ========================================================= */
+
 .filters-grid {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1.5fr)) auto;
+
+  grid-template-columns:
+    minmax(0, 2fr)
+    repeat(3, minmax(0, 1.5fr))
+    auto;
+
   gap: 16px;
   align-items: end;
 }
-.filters-actions { display: flex; gap: 8px; }
 
-@media (max-width: 1100px) {
-  .filters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .filters-actions { grid-column: 1 / -1; justify-content: flex-end; }
+.filters-actions {
+  display: flex;
+  gap: 8px;
 }
 
-/* =========================================
-   8. PREMIUM PRIMENG DROPDOWNS
-   ========================================= */
-p-dropdown, p-calendar { display: block; min-width: 0; }
+@media (max-width: 1100px) {
+  .filters-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filters-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
+
+/* =========================================================
+   10. PRIMENG DROPDOWNS
+   ========================================================= */
+
+p-dropdown,
+p-calendar {
+  display: block;
+  min-width: 0;
+}
 
 .p-dropdown.aliagri-select {
   display: flex !important;
   align-items: center;
+
   width: 100% !important;
   height: 44px;
-  box-sizing: border-box;
+
+  position: relative;
+
   background: var(--color-surface) !important;
+
   border: 1px solid var(--color-border) !important;
   border-radius: var(--radius-md) !important;
+
   box-shadow: none !important;
-  position: relative;
-  transition: border-color .2s, box-shadow .2s;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
-.p-dropdown.aliagri-select:not(.p-disabled):hover { border-color: #A8BDAA !important; }
+
+.p-dropdown.aliagri-select:not(.p-disabled):hover {
+  border-color: #A8BDAA !important;
+}
+
 .p-dropdown.aliagri-select.p-focus,
 .p-dropdown.aliagri-select.p-dropdown-open {
   border-color: var(--color-primary) !important;
-  box-shadow: 0 0 0 3px rgba(21,128,61,.10) !important;
+
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.10) !important;
 }
 
 .p-dropdown.aliagri-select .p-dropdown-label,
 .p-dropdown.aliagri-select .p-dropdown-label.p-inputtext {
+  display: flex;
+  align-items: center;
+
   flex: 1 1 auto;
   min-width: 0;
   width: auto !important;
   height: 100% !important;
-  display: flex;
-  align-items: center;
-  padding: 0 0 0 16px !important;
+
   margin: 0;
+  padding: 0 0 0 16px !important;
+
   border: 0 !important;
   border-radius: 0 !important;
-  box-shadow: none !important;
+
   background: transparent !important;
+  box-shadow: none !important;
+
+  color: var(--color-text) !important;
+
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 14px;
-  color: var(--color-text) !important;
+
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.p-dropdown.aliagri-select .p-dropdown-label.p-placeholder { color: var(--color-text-muted) !important; }
+
+.p-dropdown.aliagri-select .p-dropdown-label.p-placeholder {
+  color: var(--color-text-muted) !important;
+}
 
 .p-dropdown.aliagri-select .p-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
   flex: 0 0 40px;
+
   width: 40px !important;
   height: 100%;
-  display: flex; align-items: center; justify-content: center;
+
   background: transparent !important;
   border: 0 !important;
+
   color: var(--color-text-secondary) !important;
 }
-.p-dropdown.aliagri-select .p-dropdown-trigger-icon { width: 12px; height: 12px; transition: transform .2s; }
-.p-dropdown.aliagri-select.p-dropdown-open .p-dropdown-trigger-icon { transform: rotate(180deg); color: var(--color-primary); }
+
+.p-dropdown.aliagri-select .p-dropdown-trigger-icon {
+  width: 12px;
+  height: 12px;
+
+  transition: transform 0.2s ease;
+}
+
+.p-dropdown.aliagri-select.p-dropdown-open .p-dropdown-trigger-icon {
+  transform: rotate(180deg);
+  color: var(--color-primary);
+}
 
 .p-dropdown.aliagri-select .p-dropdown-clear-icon {
   position: static !important;
   transform: none !important;
+
+  flex: 0 0 auto;
+
+  width: 12px;
+  height: 12px;
+
   margin: 0 2px 0 0 !important;
-  width: 12px; height: 12px;
-  padding: 6px; box-sizing: content-box;
+  padding: 6px;
+
+  box-sizing: content-box;
+
   border-radius: 8px;
+
   color: var(--color-text-secondary);
   cursor: pointer;
-  flex: 0 0 auto;
 }
-.p-dropdown.aliagri-select .p-dropdown-clear-icon:hover { background: var(--color-surface-hover); color: var(--color-text); }
 
-/* Dropdown Panel */
+.p-dropdown.aliagri-select .p-dropdown-clear-icon:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+
+/* Dropdown panel */
+
 .p-dropdown-panel.aliagri-select-panel {
+  min-width: 200px;
+
+  margin-top: 6px;
+
   background: var(--color-surface);
+
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  box-shadow: 0 12px 30px rgba(18,38,28,.12);
-  margin-top: 6px;
+
+  box-shadow: var(--shadow-dropdown);
+
   overflow: hidden;
-  min-width: 200px;
   z-index: 1100;
 }
-.aliagri-select-panel .p-dropdown-items-wrapper { padding: 6px; max-height: 240px; overflow-y: auto; }
-.aliagri-select-panel .p-dropdown-items { list-style: none; margin: 0; padding: 0; }
+
+.aliagri-select-panel .p-dropdown-items-wrapper {
+  max-height: 240px;
+  padding: 6px;
+  overflow-y: auto;
+}
+
+.aliagri-select-panel .p-dropdown-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .aliagri-select-panel .p-dropdown-item {
-  display: flex; align-items: center;
+  display: flex;
+  align-items: center;
+
   min-height: 40px;
   padding: 8px 12px;
   margin: 2px 0;
-  border-radius: var(--radius-sm);
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 14px; font-weight: 500;
-  color: var(--color-text);
-  cursor: pointer;
-  transition: background .15s;
-}
-.aliagri-select-panel .p-dropdown-item:not(.p-highlight):hover { background: #F4F7F2; color: var(--color-primary); }
-.aliagri-select-panel .p-dropdown-item.p-highlight { background: #EAF3EA; color: var(--color-primary); font-weight: 700; }
-.aliagri-select-panel .p-dropdown-empty-message { padding: 12px; color: var(--color-text-muted); font-size: 13px; }
 
-/* =========================================
-   9. PRIMENG DIALOGS
-   ========================================= */
+  border-radius: var(--radius-sm);
+
+  color: var(--color-text);
+
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition: background 0.15s ease;
+}
+
+.aliagri-select-panel .p-dropdown-item:not(.p-highlight):hover {
+  background: #F4F7F2;
+  color: var(--color-primary);
+}
+
+.aliagri-select-panel .p-dropdown-item.p-highlight {
+  background: #EAF3EA;
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.aliagri-select-panel .p-dropdown-empty-message {
+  padding: 12px;
+
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+
+/* =========================================================
+   11. PRIMENG DIALOGS
+   ========================================================= */
+
 .p-dialog-mask {
-  background-color: rgba(18, 38, 28, 0.5) !important;
+  background-color: rgba(18, 38, 28, 0.50) !important;
   backdrop-filter: blur(3px);
 }
 
 .premium-dialog {
-  border-radius: var(--radius-lg) !important;
-  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.18) !important;
-  border: none !important;
-  background: var(--color-surface) !important;
   max-width: 90vw !important;
+
+  background: var(--color-surface) !important;
+
+  border: none !important;
+  border-radius: var(--radius-lg) !important;
+
+  box-shadow: var(--shadow-dialog) !important;
+
   overflow: hidden !important;
 }
 
 .premium-dialog .p-dialog-header {
   padding: 24px 32px !important;
-  border-bottom: 1px solid var(--color-border) !important;
+
   background: var(--color-surface) !important;
+
+  border-bottom: 1px solid var(--color-border) !important;
 }
 
 .premium-dialog .p-dialog-title {
-  font-family: 'Plus Jakarta Sans', sans-serif !important;
-  font-weight: 800 !important;
-  font-size: 20px !important;
   color: var(--color-text) !important;
+
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 20px !important;
+  font-weight: 800 !important;
 }
 
 .premium-dialog .p-dialog-content {
   padding: 32px !important;
+
   background: var(--color-surface) !important;
+
   overflow-x: hidden !important;
 }
 
 .premium-dialog .p-dialog-footer {
-  padding: 20px 32px 32px 32px !important;
-  border-top: none !important;
+  padding: 20px 32px 32px !important;
+
   background: var(--color-surface) !important;
+  border-top: none !important;
 }
 
 .premium-dialog .p-dialog-header .p-dialog-header-icon {
   position: absolute;
   top: 24px;
   right: 24px;
-  margin: 0;
-  box-sizing: content-box;
-  width: 14px;
-  height: 14px;
-  padding: 7px;
-  font-size: 14px;
-  border-radius: 8px;
-  color: var(--color-text-secondary, #5B6B62);
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  cursor: pointer;
-  transition: background-color .15s ease, color .15s ease;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
+  width: 28px;
+  height: 28px;
+
+  margin: 0;
+  padding: 7px;
+
+  box-sizing: content-box;
+
+  border: none !important;
+  border-radius: 8px;
+
+  background: transparent !important;
+
+  color: var(--color-text-secondary);
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .premium-dialog .p-dialog-header .p-dialog-header-icon:hover {
-  background: var(--color-surface-hover, #EEF0EA) !important;
-  color: var(--color-text, #12261C) !important;
+  background: var(--color-surface-hover) !important;
+  color: var(--color-text) !important;
 }
 
-.premium-dialog .p-dialog-header .p-dialog-header-icon:active { background: #E3E6DD !important; }
+.premium-dialog .p-dialog-header .p-dialog-header-icon:active {
+  background: #E3E6DD !important;
+}
 
 .premium-dialog .p-dialog-header .p-dialog-header-icon svg,
 .premium-dialog .p-dialog-header .p-dialog-header-icon .pi {
-  font-size: 14px !important;
   width: 14px !important;
   height: 14px !important;
+
+  font-size: 14px !important;
   fill: currentColor !important;
 }
 
@@ -431,38 +724,49 @@ p-dropdown, p-calendar { display: block; min-width: 0; }
   gap: 12px;
 }
 
-/* =========================================
-   10. PRIMENG CONFIRM DIALOG
-   ========================================= */
+
+/* =========================================================
+   12. PRIMENG CONFIRM DIALOG
+   ========================================================= */
+
 .p-confirm-dialog {
-  background: var(--color-surface) !important;
-  border-radius: var(--radius-lg) !important;
-  padding: 0 !important;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15) !important;
-  border: 1px solid var(--color-border) !important;
   width: 450px !important;
+
+  padding: 0 !important;
+
+  background: var(--color-surface) !important;
+
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-lg) !important;
+
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15) !important;
 }
 
 .p-confirm-dialog .p-dialog-header {
-  padding: 24px 24px 16px 24px !important;
+  padding: 24px 24px 16px !important;
+
   background: var(--color-surface) !important;
   border-bottom: none !important;
 }
 
 .p-confirm-dialog .p-dialog-title {
-  font-weight: 800 !important;
-  font-size: 20px !important;
   color: var(--color-text) !important;
+
+  font-size: 20px !important;
+  font-weight: 800 !important;
 }
 
 .p-confirm-dialog .p-dialog-content {
-  padding: 0 24px 24px 24px !important;
-  background: var(--color-surface) !important;
-  color: var(--color-text-secondary) !important;
-  font-size: 15px !important;
   display: flex !important;
   flex-direction: column !important;
   gap: 12px !important;
+
+  padding: 0 24px 24px !important;
+
+  background: var(--color-surface) !important;
+
+  color: var(--color-text-secondary) !important;
+  font-size: 15px !important;
 }
 
 .p-confirm-dialog .p-confirm-dialog-icon {
@@ -471,20 +775,25 @@ p-dropdown, p-calendar { display: block; min-width: 0; }
 }
 
 .p-confirm-dialog .p-dialog-footer {
-  padding: 0 24px 24px 24px !important;
-  background: var(--color-surface) !important;
-  border-top: none !important;
   display: flex !important;
   justify-content: flex-end !important;
   gap: 12px !important;
+
+  padding: 0 24px 24px !important;
+
+  background: var(--color-surface) !important;
+  border-top: none !important;
 }
 
 .p-confirm-dialog .p-dialog-footer .p-button {
   height: 42px !important;
   padding: 0 20px !important;
+
   border-radius: var(--radius-md) !important;
-  font-weight: 600 !important;
+
   font-size: 14px !important;
+  font-weight: 600 !important;
+
   box-shadow: none !important;
   outline: none !important;
 }
@@ -492,131 +801,506 @@ p-dropdown, p-calendar { display: block; min-width: 0; }
 .p-confirm-dialog .p-dialog-footer .p-button.p-confirm-dialog-reject {
   background: var(--color-surface) !important;
   color: var(--color-text) !important;
+
   border: 1px solid var(--color-border) !important;
 }
-.p-confirm-dialog .p-dialog-footer .p-button.p-confirm-dialog-reject:hover { background: var(--color-background) !important; }
+
+.p-confirm-dialog .p-dialog-footer .p-button.p-confirm-dialog-reject:hover {
+  background: var(--color-background) !important;
+}
 
 .p-confirm-dialog .p-dialog-footer .p-button.p-confirm-dialog-accept {
   background: var(--color-danger) !important;
-  color: white !important;
+  color: #FFFFFF !important;
+
   border: 1px solid var(--color-danger) !important;
 }
-.p-confirm-dialog .p-dialog-footer .p-button.p-confirm-dialog-accept:hover { background: #B91C1C !important; }
 
-/* =========================================
-   11. PRIMENG INPUT NUMBER
-   ========================================= */
+.p-confirm-dialog .p-dialog-footer .p-button.p-confirm-dialog-accept:hover {
+  background: #B91C1C !important;
+}
+
+
+/* =========================================================
+   13. PRIMENG INPUT NUMBER
+   ========================================================= */
+
 .p-inputnumber-input {
   height: 44px !important;
   border-radius: var(--radius-md) !important;
 }
 
 .p-inputnumber-button {
+  width: 30px !important;
+
   background: var(--color-background) !important;
   border: none !important;
-  color: var(--color-text-secondary) !important;
-  width: 30px !important;
-}
-.p-inputnumber-button:hover { background: var(--color-border) !important; color: var(--color-text) !important; }
-.p-inputnumber-button .pi { font-size: 12px !important; }
 
-/* =========================================
-   12. PREMIUM CALENDAR
-   ========================================= */
+  color: var(--color-text-secondary) !important;
+}
+
+.p-inputnumber-button:hover {
+  background: var(--color-border) !important;
+  color: var(--color-text) !important;
+}
+
+.p-inputnumber-button .pi {
+  font-size: 12px !important;
+}
+
+
+/* =========================================================
+   14. PRIMENG CALENDAR
+   ========================================================= */
+
 .p-calendar.premium-calendar {
   display: flex !important;
   align-items: center;
+
   width: 100% !important;
   height: 44px;
-  box-sizing: border-box;
+
+  padding: 0 4px 0 16px;
+
   background: var(--color-surface);
+
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  padding: 0 4px 0 16px;
-  transition: border-color .2s, box-shadow .2s;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
-.p-calendar.premium-calendar:hover { border-color: #A8BDAA; }
+
+.p-calendar.premium-calendar:hover {
+  border-color: #A8BDAA;
+}
+
 .p-calendar.premium-calendar:focus-within {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(21,128,61,.10);
+
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.10);
 }
+
 .p-calendar.premium-calendar input.p-inputtext {
-  flex: 1 1 auto; min-width: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+
   width: auto;
   height: 100%;
+
   padding: 0;
+
   border: 0;
   border-radius: 0;
+
   background: transparent;
   box-shadow: none;
+
   font-size: 14px;
 }
+
 .p-calendar.premium-calendar .p-datepicker-trigger {
   flex: 0 0 36px;
-  width: 36px; height: 36px;
+
+  width: 36px;
+  height: 36px;
+
   background: transparent !important;
   border: 0 !important;
+
   color: var(--color-text-secondary) !important;
   box-shadow: none !important;
 }
-.p-calendar.premium-calendar .p-datepicker-trigger:hover { color: var(--color-primary) !important; }
 
-/* Datepicker Popup */
+.p-calendar.premium-calendar .p-datepicker-trigger:hover {
+  color: var(--color-primary) !important;
+}
+
+
+/* Datepicker popup */
+
 .p-datepicker {
+  z-index: 1000 !important;
+
+  margin-top: 4px !important;
+  padding: 12px !important;
+
   background: var(--color-surface) !important;
+
   border: 1px solid var(--color-border) !important;
   border-radius: var(--radius-md) !important;
-  box-shadow: 0 12px 30px rgba(18, 38, 28, 0.10) !important;
-  padding: 12px !important;
+
+  box-shadow: var(--shadow-dropdown) !important;
+
   font-family: 'Plus Jakarta Sans', sans-serif !important;
-  z-index: 1000 !important;
-  margin-top: 4px !important;
 }
+
 .p-datepicker .p-datepicker-header {
-  background: transparent !important;
-  border-bottom: 1px solid var(--color-border) !important;
-  padding-bottom: 8px !important;
   margin-bottom: 8px !important;
+  padding-bottom: 8px !important;
+
+  background: transparent !important;
+
+  border-bottom: 1px solid var(--color-border) !important;
 }
-.p-datepicker .p-datepicker-title { font-weight: 700 !important; color: var(--color-text) !important; }
-.p-datepicker table td > span {
-  border-radius: var(--radius-sm) !important;
+
+.p-datepicker .p-datepicker-title {
   color: var(--color-text) !important;
+  font-weight: 700 !important;
+}
+
+.p-datepicker table td > span {
   width: 32px !important;
   height: 32px !important;
+
+  border-radius: var(--radius-sm) !important;
+
+  color: var(--color-text) !important;
 }
-.p-datepicker table td > span:hover { background: var(--color-background) !important; }
+
+.p-datepicker table td > span:hover {
+  background: var(--color-background) !important;
+}
+
 .p-datepicker table td.p-datepicker-today > span {
   background: var(--color-background) !important;
   color: var(--color-primary) !important;
   font-weight: 700 !important;
 }
+
 .p-datepicker table td > span.p-highlight {
   background: var(--color-primary) !important;
-  color: white !important;
+  color: #FFFFFF !important;
   font-weight: 700 !important;
 }
-.p-datepicker table td.p-datepicker-other-month > span { color: var(--color-text-muted) !important; }
 
-/* =========================================
-   13. UTILITY CLASSES
-   ========================================= */
-.d-flex { display: flex; }
-.justify-content-between { justify-content: space-between; }
-.align-items-center { align-items: center; }
-.gap-2 { gap: 8px; }
-.gap-3 { gap: 16px; }
-.mb-4 { margin-bottom: 24px; }
-.p-0 { padding: 0; }
-.text-end { text-align: right; }
-.fw-bold { font-weight: 700; }
-.text-muted { color: var(--color-text-muted); font-size: 13px; }
-.w-full { width: 100%; }
-.text-success { color: var(--color-success) !important; }
-.text-warning { color: var(--color-warning) !important; }
-
-/* Spinner Animation */
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+.p-datepicker table td.p-datepicker-other-month > span {
+  color: var(--color-text-muted) !important;
 }
+
+
+/* =========================================================
+   15. UTILITY CLASSES
+   ========================================================= */
+
+.d-flex {
+  display: flex;
+}
+
+.justify-content-between {
+  justify-content: space-between;
+}
+
+.align-items-center {
+  align-items: center;
+}
+
+.gap-2 {
+  gap: 8px;
+}
+
+.gap-3 {
+  gap: 16px;
+}
+
+.mb-4 {
+  margin-bottom: 24px;
+}
+
+.p-0 {
+  padding: 0;
+}
+
+.text-end {
+  text-align: right;
+}
+
+.fw-bold {
+  font-weight: 700;
+}
+
+.text-muted {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.w-full {
+  width: 100%;
+}
+
+.text-success {
+  color: var(--color-success) !important;
+}
+
+.text-warning {
+  color: var(--color-warning) !important;
+}
+
+
+/* =========================================================
+   16. ANIMATIONS
+   ========================================================= */
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* =========================================================
+   17. PREMIUM TOAST NOTIFICATIONS
+   Professional light notification design
+   ========================================================= */
+
+/* Toast container */
+
+.p-toast {
+  z-index: 1200 !important;
+
+  width: 360px !important;
+  max-width: calc(100vw - 32px);
+
+  opacity: 1 !important;
+}
+
+
+/* Main notification */
+
+.p-toast .p-toast-message {
+  position: relative;
+
+  margin-bottom: 12px !important;
+  padding: 0 !important;
+
+  background: #FFFFFF !important;
+
+  border: 1px solid var(--color-border) !important;
+  border-left: 4px solid var(--color-primary) !important;
+
+  border-radius: 12px !important;
+
+  box-shadow: var(--shadow-toast) !important;
+
+  overflow: hidden;
+
+  opacity: 1 !important;
+
+  backdrop-filter: none !important;
+}
+
+
+/* Content layout */
+
+.p-toast .p-toast-message-content {
+  display: flex !important;
+  align-items: center !important;
+
+  gap: 12px !important;
+
+  min-height: 72px;
+
+  padding: 14px 16px !important;
+
+  background: transparent !important;
+  border: none !important;
+}
+
+
+/* Notification icon */
+
+.p-toast .p-toast-message-icon {
+  flex: 0 0 34px;
+
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+
+  width: 34px;
+  height: 34px;
+
+  margin: 0 !important;
+
+  border-radius: 50%;
+
+  font-size: 16px !important;
+}
+
+
+/* Text container */
+
+.p-toast .p-toast-message-text {
+  display: flex !important;
+  flex-direction: column !important;
+
+  flex: 1;
+
+  min-width: 0;
+
+  gap: 3px !important;
+
+  margin: 0 !important;
+}
+
+
+/* Notification title */
+
+.p-toast .p-toast-summary {
+  display: block;
+
+  margin: 0 !important;
+
+  color: var(--color-text) !important;
+
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+
+  line-height: 1.4;
+}
+
+
+/* Notification description */
+
+.p-toast .p-toast-detail {
+  display: block;
+
+  margin: 0 !important;
+
+  color: var(--color-text-secondary) !important;
+
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+
+  line-height: 1.5;
+}
+
+
+/* =========================================================
+   SUCCESS
+   ========================================================= */
+
+.p-toast .p-toast-message.p-toast-message-success {
+  background: #FFFFFF !important;
+  border-left-color: #15803D !important;
+}
+
+.p-toast .p-toast-message-success .p-toast-message-icon {
+  background: #DCFCE7 !important;
+  color: #15803D !important;
+}
+
+
+/* =========================================================
+   ERROR
+   ========================================================= */
+
+.p-toast .p-toast-message.p-toast-message-error {
+  background: #FFFFFF !important;
+  border-left-color: #DC2626 !important;
+}
+
+.p-toast .p-toast-message-error .p-toast-message-icon {
+  background: #FEE2E2 !important;
+  color: #DC2626 !important;
+}
+
+
+/* =========================================================
+   WARNING
+   ========================================================= */
+
+.p-toast .p-toast-message.p-toast-message-warn {
+  background: #FFFFFF !important;
+  border-left-color: #D97706 !important;
+}
+
+.p-toast .p-toast-message-warn .p-toast-message-icon {
+  background: #FEF3C7 !important;
+  color: #D97706 !important;
+}
+
+
+/* =========================================================
+   INFORMATION
+   ========================================================= */
+
+.p-toast .p-toast-message.p-toast-message-info {
+  background: #FFFFFF !important;
+  border-left-color: #2563EB !important;
+}
+
+.p-toast .p-toast-message-info .p-toast-message-icon {
+  background: #DBEAFE !important;
+  color: #2563EB !important;
+}
+
+
+/* =========================================================
+   CLOSE BUTTON
+   ========================================================= */
+
+.p-toast .p-toast-icon-close {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 28px;
+
+  width: 28px !important;
+  height: 28px !important;
+
+  margin: 0 0 0 auto !important;
+  padding: 0 !important;
+
+  background: transparent !important;
+
+  border: none !important;
+  border-radius: 7px !important;
+
+  color: #89938B !important;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.p-toast .p-toast-icon-close:hover {
+  background: #F3F4F0 !important;
+  color: var(--color-text) !important;
+}
+
+.p-toast .p-toast-icon-close .p-toast-icon-close-icon {
+  font-size: 12px !important;
+}
+
+
+/* =========================================================
+   18. RESPONSIVE TOAST
+   ========================================================= */
+
+@media (max-width: 480px) {
+  .p-toast {
+    width: calc(100vw - 24px) !important;
+
+    left: 12px !important;
+    right: 12px !important;
+  }
+
+  .p-toast .p-toast-message-content {
+    padding: 12px !important;
+  }
+}
+
+
+/* =========================================================
+   END OF ALIAGRI GLOBAL STYLES
+   ========================================================= */

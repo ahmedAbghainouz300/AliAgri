@@ -1,61 +1,209 @@
-<div class="dashboard-header">
+<!-- Page header -->
+<header class="page-head">
   <div>
-    <h2 class="page-title">Dashboard</h2>
-    <p class="subtitle">Welcome back! Here's your farm overview.</p>
-  </div>
-</div>
-
-<!-- Stats Grid -->
-<div class="stats-grid">
-  <div class="stat-card">
-    <div class="stat-header">
-      <span class="stat-title">Total Revenue</span>
-      <div class="icon-wrapper green"><lucide-icon [img]="TrendingUp" size="20"></lucide-icon></div>
-    </div>
-    <div class="stat-value">28,000 DH</div>
-    <div class="stat-trend positive">+12.5% <span>vs last month</span></div>
+    <h1>Bonjour {{ userName }}</h1>
+    <p class="date">{{ today }}</p>
   </div>
 
-  <div class="stat-card">
-    <div class="stat-header">
-      <span class="stat-title">Inventory Items</span>
-      <div class="icon-wrapper blue"><lucide-icon [img]="Package" size="20"></lucide-icon></div>
+  <div class="head-actions">
+    <div class="segmented" role="group" aria-label="Période">
+      @for (p of periods; track p.key) {
+      <button type="button" [class.active]="period === p.key" [attr.aria-pressed]="period === p.key"
+        (click)="setPeriod(p.key)">{{ p.label }}</button>
+      }
     </div>
-    <div class="stat-value">148</div>
-    <div class="stat-trend positive">+5 new <span>this week</span></div>
+    <a class="btn btn-secondary" [routerLink]="routes.newPurchase"><i class="pi pi-plus"></i> Nouvel achat</a>
+    <a class="btn btn-primary" [routerLink]="routes.newSale"><i class="pi pi-plus"></i> Nouvelle vente</a>
   </div>
+</header>
 
-  <div class="stat-card">
-    <div class="stat-header">
-      <span class="stat-title">Total Sales</span>
-      <div class="icon-wrapper orange"><lucide-icon [img]="ShoppingCart" size="20"></lucide-icon></div>
+<!-- KPIs -->
+<section class="kpi-grid" aria-label="Indicateurs clés">
+  @for (kpi of kpis; track kpi.label) {
+  <article class="card kpi">
+    <div class="kpi-top">
+      <span class="kpi-label">{{ kpi.label }}</span>
+      <span class="icon-chip" [ngClass]="kpi.tone"><i class="pi" [ngClass]="kpi.icon"></i></span>
     </div>
-    <div class="stat-value">342</div>
-    <div class="stat-trend positive">+8 <span>this week</span></div>
-  </div>
 
-  <div class="stat-card">
-    <div class="stat-header">
-      <span class="stat-title">Active Alerts</span>
-      <div class="icon-wrapper red"><lucide-icon [img]="AlertCircle" size="20"></lucide-icon></div>
-    </div>
-    <div class="stat-value">3</div>
-    <div class="stat-trend warning">Low stock warnings</div>
-  </div>
-</div>
+    <div class="kpi-value">{{ kpi.value }}</div>
 
-<!-- Charts Area (Placeholder for now) -->
-<div class="charts-grid">
-  <div class="card chart-card">
-    <h3 class="card-title">Revenue Trend</h3>
-    <div class="chart-placeholder">
-      <p>Chart will go here</p>
+    <div class="kpi-foot">
+      <div class="kpi-meta">
+        @if (kpi.delta) {
+        <span class="delta" [ngClass]="kpi.deltaClass">
+          <i class="pi" [ngClass]="kpi.deltaUp ? 'pi-arrow-up-right' : 'pi-arrow-down-right'"></i>
+          {{ kpi.delta }}
+        </span>
+        }
+        <span class="kpi-hint">{{ kpi.hint }}</span>
+      </div>
+
+      @if (kpi.spark) {
+      <svg class="spark" [ngClass]="kpi.tone" viewBox="0 0 96 32" aria-hidden="true">
+        <path [attr.d]="kpi.spark" />
+      </svg>
+      }
     </div>
-  </div>
-  <div class="card chart-card">
-    <h3 class="card-title">Top Products</h3>
-    <div class="chart-placeholder">
-      <p>Chart will go here</p>
+  </article>
+  }
+</section>
+
+<!-- Chart + top products -->
+<section class="grid grid-main">
+  <article class="card panel">
+    <div class="panel-head">
+      <div>
+        <h2>Ventes et achats</h2>
+        <p>Évolution sur la période sélectionnée</p>
+      </div>
+      <div class="legend">
+        <span><i class="dot sales"></i> Ventes <strong>{{ totals.sales }}</strong></span>
+        <span><i class="dot purchases"></i> Achats <strong>{{ totals.purchases }}</strong></span>
+      </div>
     </div>
+
+    <div class="chart-wrap">
+      @if (hoverPoint; as hp) {
+      <div class="chart-tooltip" [style.left.%]="tooltipLeft">
+        <strong>{{ hp.label }}</strong>
+        <span><i class="dot sales"></i> Ventes {{ dh(hp.sales) }}</span>
+        <span><i class="dot purchases"></i> Achats {{ dh(hp.purchases) }}</span>
+      </div>
+      }
+
+      <svg class="chart-svg" [attr.viewBox]="'0 0 ' + chart.w + ' ' + chart.h" role="img"
+        [attr.aria-label]="'Ventes ' + totals.sales + ', achats ' + totals.purchases" (mouseleave)="hover = null">
+        <defs>
+          <linearGradient id="salesFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#15803D" stop-opacity="0.18" />
+            <stop offset="1" stop-color="#15803D" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+
+        @for (g of chart.grid; track g.y) {
+        <line class="grid-line" [attr.x1]="chart.left" [attr.x2]="chart.w - chart.right" [attr.y1]="g.y"
+          [attr.y2]="g.y" />
+        <text class="axis-label" text-anchor="end" [attr.x]="chart.left - 10" [attr.y]="g.y + 4">{{ g.label }}</text>
+        }
+        @for (l of chart.xLabels; track l.x) {
+        <text class="axis-label" text-anchor="middle" [attr.x]="l.x" [attr.y]="chart.h - 8">{{ l.label }}</text>
+        }
+
+        <path [attr.d]="chart.salesArea" fill="url(#salesFill)" />
+        <path class="line purchases" pathLength="1" [attr.d]="chart.purchasesLine" />
+        <path class="line sales" pathLength="1" [attr.d]="chart.salesLine" />
+
+        @if (hoverPoint; as hp) {
+        <line class="guide" [attr.x1]="hp.x" [attr.x2]="hp.x" [attr.y1]="chart.top"
+          [attr.y2]="chart.h - chart.bottom" />
+        <circle class="pt purchases" r="4.5" [attr.cx]="hp.x" [attr.cy]="hp.yPurchases" />
+        <circle class="pt sales" r="4.5" [attr.cx]="hp.x" [attr.cy]="hp.ySales" />
+        }
+
+        @for (p of chart.points; track p.x; let i = $index) {
+        <rect class="hit" [attr.x]="p.x - chart.colW / 2" [attr.y]="chart.top" [attr.width]="chart.colW"
+          [attr.height]="chart.h - chart.top - chart.bottom" (mouseenter)="hover = i" />
+        }
+      </svg>
+    </div>
+  </article>
+
+  <article class="card panel">
+    <div class="panel-head">
+      <div>
+        <h2>Produits les plus vendus</h2>
+        <p>Chiffre d'affaires sur 7 jours</p>
+      </div>
+    </div>
+
+    <ol class="top-list">
+      @for (p of topProducts; track p.name) {
+      <li>
+        <div class="top-row">
+          <div>
+            <strong>{{ p.name }}</strong>
+            <span>{{ p.category }}</span>
+          </div>
+          <span class="top-amount">{{ dh(p.revenue) }}</span>
+        </div>
+        <div class="bar"><i [style.width.%]="p.share"></i></div>
+      </li>
+      }
+    </ol>
+  </article>
+</section>
+
+<!-- Alerts + activity -->
+<section class="grid grid-secondary">
+  <article class="card panel">
+    <div class="panel-head">
+      <div>
+        <h2>Stock à surveiller</h2>
+        <p>Produits sous le seuil minimum</p>
+      </div>
+      <a class="link" [routerLink]="routes.products">Voir les produits</a>
+    </div>
+
+    @if (alerts.length) {
+    <ul class="alert-list">
+      @for (a of alerts; track a.name) {
+      <li>
+        <div class="alert-name">
+          <strong>{{ a.name }}</strong>
+          <span>{{ a.category }}</span>
+        </div>
+        <div class="alert-level">
+          <div class="meter" [class.critical]="a.critical"><i [style.width.%]="a.level"></i></div>
+          <span>{{ a.stock }} / {{ a.threshold }} {{ a.unit }}</span>
+        </div>
+        <span class="badge" [ngClass]="a.critical ? 'badge-danger' : 'badge-warning'">
+          <i class="dot"></i> {{ a.critical ? 'Critique' : 'Stock bas' }}
+        </span>
+      </li>
+      }
+    </ul>
+    } @else {
+    <div class="empty"><i class="pi pi-check-circle"></i><strong>Tout est en ordre</strong>
+      <span>Aucun produit sous le seuil minimum.</span></div>
+    }
+  </article>
+
+  <article class="card panel">
+    <div class="panel-head">
+      <div>
+        <h2>Activité récente</h2>
+        <p>Dernières ventes et derniers achats</p>
+      </div>
+    </div>
+
+    <ul class="activity-list">
+      @for (a of activity; track $index) {
+      <li>
+        <span class="act-icon" [ngClass]="a.type">
+          <i class="pi" [ngClass]="a.type === 'sale' ? 'pi-arrow-up-right' : 'pi-arrow-down-left'"></i>
+        </span>
+        <div class="act-text">
+          <strong>{{ a.title }}</strong>
+          <span>{{ a.detail }}</span>
+        </div>
+        <div class="act-side">
+          <strong [class.neg]="a.type === 'purchase'">{{ a.type === 'sale' ? '+' : '−' }}{{ dh(a.amount) }}</strong>
+          <span>{{ a.when }}</span>
+        </div>
+      </li>
+      }
+    </ul>
+  </article>
+</section>
+
+<!-- Register export -->
+<section class="register">
+  <div>
+    <h2>Registre des achats et ventes de pesticides</h2>
+    <p>Exportez le registre officiel au format PDF, prêt à imprimer et à présenter lors d'une visite de l'ONSSA.</p>
   </div>
-</div>
+  <button type="button" class="btn btn-light" (click)="exportRegister()">
+    <i class="pi pi-file-pdf"></i> Exporter le registre
+  </button>
+</section>

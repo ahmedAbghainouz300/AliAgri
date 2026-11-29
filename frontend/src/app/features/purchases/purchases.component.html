@@ -1,169 +1,198 @@
+<!-- Toast Notifications -->
+<p-toast position="bottom-right" [life]="4000"></p-toast>
+
 <!-- Page Header -->
-<div class="d-flex justify-content-between align-items-center mb-4" style="flex-wrap: wrap; gap: 16px;">
+<header class="page-head">
   <div>
-    <div class="text-muted fw-bold" style="letter-spacing: 0.05em; text-transform: uppercase; font-size: 11px; margin-bottom: 2px;">Approvisionnement</div>
-    <h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em;">Achats</h1>
+    <h1>Achats</h1>
+    <p>Enregistrez et gérez vos approvisionnements en produits.</p>
   </div>
-  <div class="d-flex gap-3">
-    <button class="btn btn-primary" style="height: 38px; padding: 0 16px;" (click)="showModal()">
-      + Nouvel achat
+  <div class="head-actions">
+    <button type="button" class="btn btn-primary" (click)="showModal()">
+      <i class="pi pi-plus"></i> Nouvel achat
     </button>
   </div>
-</div>
+</header>
 
-<!-- Main Table Card -->
-<div class="card p-0" style="overflow: hidden;">
-  <table>
-    <thead>
-      <tr>
-        <th>ID / Date</th>
-        <th>Fournisseur</th>
-        <th>Articles</th>
-        <th>Total</th>
-        <th style="text-align: right;">Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngIf="loading"><td colspan="5" style="text-align: center; padding: 30px;">Chargement...</td></tr>
-      
-      <tr *ngFor="let purchase of purchases">
-        <td>
-          <div class="fw-bold">#{{ purchase.id }}</div>
-          <div class="text-muted">{{ purchase.purchaseDate | date:'dd/MM/yyyy' }}</div>
-        </td>
-        <td>
-          <div class="fw-bold">{{ purchase.provider.name }}</div>
-          <div class="text-muted">{{ purchase.provider.phone }}</div>
-        </td>
-        <td>
-          <div *ngFor="let item of purchase.items" style="font-size: 13px; margin-bottom: 2px;">
-            <strong>{{ item.quantity }}x</strong> {{ item.productName }}
-          </div>
-        </td>
-        <td style="font-weight: 800; color: var(--color-primary);">
-          {{ purchase.totalAmount }} DH
-        </td>
-        <td style="text-align: right;">
-          <button class="btn btn-danger btn-sm" (click)="deletePurchase(purchase)">Supprimer</button>
-        </td>
-      </tr>
-      
-      <tr *ngIf="!loading && purchases.length === 0">
-        <td colspan="5" style="text-align: center; padding: 40px; color: var(--color-text-muted);">
-          Aucun achat enregistré.
-        </td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
-<!-- New Purchase Modal -->
-<p-dialog 
-  [(visible)]="displayModal" 
-  [modal]="true" 
-  [style]="{ width: '900px' }" 
-  [draggable]="false" 
-  [resizable]="false" 
-  styleClass="premium-dialog" 
-  header="Enregistrer un nouvel achat">
-  
-  <!-- Provider Selection -->
-  <div class="form-group" style="margin-bottom: 24px;">
-    <label for="provider">Fournisseur</label>
-    <p-dropdown
-      inputId="provider"
-      [options]="providers"
-      [(ngModel)]="selectedProviderId"
-      optionLabel="name"
-      optionValue="id"
-      placeholder="Sélectionner un fournisseur"
-      styleClass="aliagri-select"
-      panelStyleClass="aliagri-select-panel"
-      appendTo="body"
-      [filter]="true"
-      filterBy="name"
-      filterPlaceholder="Rechercher un fournisseur..."
-      [showClear]="true"
-      emptyMessage="Aucun fournisseur trouvé">
-    </p-dropdown>
-  </div>
-
-  <!-- Add Product Form -->
-  <div style="background: var(--color-background); padding: 20px; border-radius: 12px; display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 16px; align-items: end; margin-bottom: 24px; border: 1px solid var(--color-border);">
-    
-    <div class="form-group">
-      <label for="product">Produit</label>
-      <p-dropdown
-        inputId="product"
-        [options]="products"
-        [(ngModel)]="selectedProductId"
-        optionLabel="name"
-        optionValue="id"
-        placeholder="Choisir un produit"
-        styleClass="aliagri-select"
-        panelStyleClass="aliagri-select-panel"
-        appendTo="body"
-        [filter]="true"
-        filterBy="name"
-        filterPlaceholder="Rechercher un produit..."
-        [showClear]="true"
-        emptyMessage="Aucun produit trouvé">
-      </p-dropdown>
-    </div>
-    
-    <div class="form-group">
-      <label>Quantité</label>
-      <p-inputNumber [(ngModel)]="selectedQuantity" [showButtons]="false" [min]="1" class="w-full"></p-inputNumber>
-    </div>
-    
-    <div class="form-group">
-      <label>Prix d'achat (DH)</label>
-      <p-inputNumber [(ngModel)]="selectedPrice" [min]="0" class="w-full"></p-inputNumber>
-    </div>
-    
-    <button class="btn btn-secondary" (click)="addItem()" style="height: 44px;">Ajouter</button>
-    
-  </div>
-
-  <!-- Cart Items Table -->
-  <div style="border: 1px solid var(--color-border); border-radius: 12px; overflow: hidden; margin-bottom: 24px;">
-    <table style="margin: 0;">
+<!-- Table Card -->
+<section class="management-card">
+  <div class="table-container">
+    <table class="premium-table">
       <thead>
         <tr>
-          <th>Produit</th>
-          <th>Qté</th>
-          <th>Prix Unitaire</th>
-          <th style="text-align: right;">Total Ligne</th>
-          <th style="width: 50px;"></th>
+          <th>ID / Date</th>
+          <th>Fournisseur</th>
+          <th>Articles</th>
+          <th>Total</th>
+          <th class="col-actions">Actions</th>
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let item of currentItems; let i = index">
-          <td class="fw-bold">{{ item.productName }}</td>
-          <td>{{ item.quantity }}</td>
-          <td>{{ item.price }} DH</td>
-          <td style="text-align: right; font-weight: 700;">{{ item.quantity * item.price }} DH</td>
-          <td style="text-align: center;">
-            <button class="btn btn-danger btn-sm" (click)="removeItem(i)" style="height: 28px; padding: 0 10px;">✕</button>
+        @if (loading) {
+        @for (i of [1, 2, 3]; track i) {
+        <tr class="skeleton-row">
+          <td>
+            <div class="skeleton" style="width: 100px; height: 32px"></div>
+          </td>
+          <td>
+            <div class="skeleton" style="width: 150px; height: 32px"></div>
+          </td>
+          <td>
+            <div class="skeleton" style="width: 200px; height: 32px"></div>
+          </td>
+          <td>
+            <div class="skeleton" style="width: 80px; height: 24px"></div>
+          </td>
+          <td class="col-actions">
+            <div class="skeleton" style="width: 80px; height: 32px; margin-left: auto"></div>
           </td>
         </tr>
-        <tr *ngIf="currentItems.length === 0">
-          <td colspan="5" style="text-align: center; padding: 30px; color: var(--color-text-muted);">Aucun article ajouté.</td>
+        }
+        } @else {
+        @for (purchase of purchases; track purchase.id) {
+        <tr>
+          <td>
+            <div class="fw-bold">#{{ purchase.id }}</div>
+            <div class="text-muted" style="font-size: 12px;">{{ purchase.purchaseDate | date:'dd/MM/yyyy' }}</div>
+          </td>
+          <td>
+            <div class="fw-bold">{{ purchase.provider.name }}</div>
+            <div class="text-muted" style="font-size: 12px;">{{ purchase.provider.phone }}</div>
+          </td>
+          <td>
+            @for (item of purchase.items; track $index) {
+            <div style="font-size: 13px; margin-bottom: 2px;">
+              <strong>{{ item.quantity }}x</strong> {{ item.productName }}
+            </div>
+            }
+          </td>
+          <td style="font-weight: 800; color: var(--color-primary);">
+            {{ purchase.totalAmount }} DH
+          </td>
+          <td class="col-actions">
+            <div class="action-buttons">
+              <button type="button" class="btn btn-danger btn-sm" (click)="deletePurchase(purchase)">
+                <i class="pi pi-trash"></i> Supprimer
+              </button>
+            </div>
+          </td>
         </tr>
+        } @empty {
+        <tr>
+          <td colspan="5">
+            <div class="empty-state">
+              <i class="pi pi-inbox"></i>
+              <strong>Aucun achat enregistré</strong>
+              <span>Ajoutez votre premier achat pour approvisionner votre stock.</span>
+              <button type="button" class="btn btn-primary btn-sm" (click)="showModal()">Nouvel achat</button>
+            </div>
+          </td>
+        </tr>
+        }
+        }
       </tbody>
     </table>
   </div>
+</section>
 
-  <!-- Footer -->
-  <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--color-border); padding-top: 20px;">
-    <div style="font-size: 22px; font-weight: 800;">
-      Total: <span style="color: var(--color-primary);">{{ getTotal() }} DH</span>
+<!-- New Purchase Modal -->
+<p-dialog [(visible)]="displayModal" [modal]="true" [style]="{ width: '900px' }" [draggable]="false" [resizable]="false"
+  styleClass="premium-dialog" header="Enregistrer un nouvel achat">
+
+  <div class="modal-form">
+    <!-- Provider Selection -->
+    <div class="form-group" style="margin-bottom: 24px;">
+      <label for="provider">Fournisseur</label>
+      <p-dropdown inputId="provider" [options]="providers" [(ngModel)]="selectedProviderId" optionLabel="name"
+        optionValue="id" placeholder="Sélectionner un fournisseur" styleClass="aliagri-select"
+        panelStyleClass="aliagri-select-panel" appendTo="body" [filter]="true" filterBy="name"
+        filterPlaceholder="Rechercher un fournisseur..." [showClear]="true" emptyMessage="Aucun fournisseur trouvé">
+      </p-dropdown>
     </div>
-    <div class="d-flex gap-3">
-      <button class="btn btn-secondary" (click)="displayModal = false">Annuler</button>
-      <button class="btn btn-primary" (click)="savePurchase()" [disabled]="currentItems.length === 0 || !selectedProviderId">Valider l'achat</button>
+
+    <!-- Add Product Form -->
+    <div
+      style="background: var(--color-background); padding: 20px; border-radius: 12px; display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 16px; align-items: end; margin-bottom: 24px; border: 1px solid var(--color-border);">
+
+      <div class="form-group">
+        <label for="product">Produit</label>
+        <p-dropdown inputId="product" [options]="products" [(ngModel)]="selectedProductId" optionLabel="name"
+          optionValue="id" placeholder="Choisir un produit" styleClass="aliagri-select"
+          panelStyleClass="aliagri-select-panel" appendTo="body" [filter]="true" filterBy="name"
+          filterPlaceholder="Rechercher un produit..." [showClear]="true" emptyMessage="Aucun produit trouvé">
+        </p-dropdown>
+      </div>
+
+      <div class="form-group">
+        <label>Quantité</label>
+        <p-inputNumber [(ngModel)]="selectedQuantity" [showButtons]="false" [min]="1" styleClass="w-full">
+        </p-inputNumber>
+      </div>
+
+      <div class="form-group">
+        <label>Prix d'achat (DH)</label>
+        <p-inputNumber [(ngModel)]="selectedPrice" [min]="0" styleClass="w-full"></p-inputNumber>
+      </div>
+
+      <button type="button" class="btn btn-secondary" (click)="addItem()" style="height: 44px;">Ajouter</button>
+    </div>
+
+    <!-- Cart Items Table -->
+    <div style="border: 1px solid var(--color-border); border-radius: 12px; overflow: hidden; margin-bottom: 24px;">
+      <table style="width: 100%; border-collapse: collapse; margin: 0;">
+        <thead>
+          <tr style="background: #F7F8F5; border-bottom: 1px solid var(--color-border);">
+            <th style="padding: 12px 16px; text-align: left; font-size: 12px; color: var(--color-text-secondary);">
+              Produit</th>
+            <th style="padding: 12px 16px; text-align: left; font-size: 12px; color: var(--color-text-secondary);">Qté
+            </th>
+            <th style="padding: 12px 16px; text-align: left; font-size: 12px; color: var(--color-text-secondary);">Prix
+              Unitaire</th>
+            <th style="padding: 12px 16px; text-align: right; font-size: 12px; color: var(--color-text-secondary);">
+              Total Ligne</th>
+            <th style="width: 50px; padding: 12px 16px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of currentItems; track $index) {
+          <tr style="border-bottom: 1px solid #EDF0EB;">
+            <td style="padding: 12px 16px; font-weight: 700; font-size: 13.5px;">{{ item.productName }}</td>
+            <td style="padding: 12px 16px; font-size: 13px;">{{ item.quantity }}</td>
+            <td style="padding: 12px 16px; font-size: 13px;">{{ item.price }} DH</td>
+            <td style="padding: 12px 16px; text-align: right; font-weight: 700; font-size: 13px;">
+              {{ item.quantity * item.price }} DH</td>
+            <td style="padding: 12px 16px; text-align: center;">
+              <button type="button" class="btn btn-danger btn-sm" (click)="removeItem($index)"
+                style="height: 28px; padding: 0 10px;">✕</button>
+            </td>
+          </tr>
+          } @empty {
+          <tr>
+            <td colspan="5" style="text-align: center; padding: 30px; color: var(--color-text-muted);">Aucun article
+              ajouté.</td>
+          </tr>
+          }
+        </tbody>
+      </table>
     </div>
   </div>
+
+  <!-- Footer -->
+  <ng-template pTemplate="footer">
+    <div
+      style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--color-border); padding-top: 20px;">
+      <div style="font-size: 22px; font-weight: 800;">
+        Total: <span style="color: var(--color-primary);">{{ getTotal() }} DH</span>
+      </div>
+      <div class="d-flex gap-3">
+        <button type="button" class="btn btn-secondary" (click)="displayModal = false">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="savePurchase()"
+          [disabled]="currentItems.length === 0 || !selectedProviderId || saving">
+          {{ saving ? 'Enregistrement…' : "Valider l'achat" }}
+        </button>
+      </div>
+    </div>
+  </ng-template>
 </p-dialog>
 
 <p-confirmDialog></p-confirmDialog>
