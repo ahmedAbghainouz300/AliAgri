@@ -1,81 +1,148 @@
-<!-- Page Header -->
-<div class="d-flex justify-content-between align-items-center mb-4" style="flex-wrap: wrap; gap: 16px;">
-  <div>
-    <div class="text-muted fw-bold" style="letter-spacing: 0.05em; text-transform: uppercase; font-size: 11px; margin-bottom: 2px;">Répertoire</div>
-    <h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em;">Clients</h1>
-  </div>
-  <div class="d-flex gap-3">
-    <button class="btn btn-primary" style="height: 38px; padding: 0 16px;" (click)="showAddModal()">
-      + Nouveau client
-    </button>
-  </div>
-</div>
+<p-toast position="bottom-right" [life]="4000"></p-toast>
 
-<!-- Main Table Card -->
-<div class="card p-0" style="overflow: hidden;">
-  
-  <!-- Table Toolbar -->
-  <div style="padding: 16px 20px; border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
-    <input type="text" class="form-control" placeholder="Rechercher par nom ou CIN..." style="width: 340px; height: 38px;" [(ngModel)]="searchText">
-    <span class="badge badge-success" style="font-size: 14px;">{{ customers.length }} clients</span>
+<header class="hero-header">
+  <div class="hero-content">
+    <div class="hero-icon"><i class="pi pi-users"></i></div>
+    <div>
+      <h1 class="hero-title">Clients</h1>
+      <p class="hero-subtitle">Gérez votre répertoire de clients et leurs informations.</p>
+    </div>
+  </div>
+</header>
+
+<section class="management-card">
+  <div class="card-header-premium">
+    <div class="header-left">
+      <div class="header-icon"><i class="pi pi-id-card"></i></div>
+      <div>
+        <h2 class="header-title">Liste des clients</h2>
+        <p class="header-subtitle">Tous les clients enregistrés dans votre système.</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <label class="search-box">
+        <i class="pi pi-search"></i>
+        <input type="search" [(ngModel)]="searchText" (ngModelChange)="onSearch()"
+          placeholder="Rechercher par nom ou CIN" aria-label="Rechercher un client" />
+      </label>
+      <button type="button" class="btn btn-primary" (click)="showAddModal()">
+        <i class="pi pi-plus"></i> Nouveau client
+      </button>
+    </div>
   </div>
 
-  <!-- Table -->
-  <table>
-    <thead>
-      <tr>
-        <th>Nom et CIN</th>
-        <th>Adresse</th>
-        <th style="text-align: right;">Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngIf="loading"><td colspan="3" style="text-align: center; padding: 30px;">Chargement...</td></tr>
-      
-      <ng-container *ngIf="!loading">
-        <tr app-customer-row *ngFor="let c of filteredCustomers" [customer]="c" (edit)="showEditModal($event)" (delete)="confirmDelete($event)"></tr>
-      </ng-container>
-      
-      <tr *ngIf="!loading && filteredCustomers.length === 0">
-        <td colspan="3" style="text-align: center; padding: 40px; color: var(--color-text-muted);">
-          Aucun client trouvé.
-        </td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+  <div class="table-container">
+    <table class="premium-table">
+      <thead>
+        <tr>
+          <th>Nom et CIN</th>
+          <th>Adresse</th>
+          <th class="col-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading) {
+        @for (i of [1, 2, 3]; track i) {
+        <tr>
+          <td>
+            <div class="skeleton" style="width: 180px; height: 40px"></div>
+          </td>
+          <td>
+            <div class="skeleton" style="width: 240px; height: 14px"></div>
+          </td>
+          <td class="col-actions">
+            <div class="skeleton" style="width: 180px; height: 34px; margin-left: auto"></div>
+          </td>
+        </tr>
+        }
+        } @else {
+        @for (c of pagedCustomers; track c.id) {
+        <tr app-customer-row [customer]="c" (edit)="showEditModal($event)" (delete)="confirmDelete($event)"></tr>
+        } @empty {
+        <tr>
+          <td colspan="3">
+            <div class="empty-state">
+              <i class="pi pi-users"></i>
+              @if (searchText) {
+              <strong>Aucun résultat</strong>
+              <span>Aucun client ne correspond à « {{ searchText }} ».</span>
+              } @else {
+              <strong>Aucun client pour le moment</strong>
+              <span>Ajoutez votre premier client pour commencer.</span>
+              <button type="button" class="btn btn-primary btn-sm" (click)="showAddModal()">Nouveau client</button>
+              }
+            </div>
+          </td>
+        </tr>
+        }
+        }
+      </tbody>
+    </table>
+  </div>
 
-<!-- Add/Edit Modal -->
-<p-dialog 
-  [header]="isEditing ? 'Modifier le client' : 'Ajouter un client'" 
-  [(visible)]="displayModal" 
-  [modal]="true" 
-  [style]="{ width: '500px' }" 
-  [draggable]="false" 
-  [resizable]="false"
-  styleClass="premium-dialog">
-  
+  <div class="table-footer">
+    <div class="d-flex align-items-center gap-3">
+      <span>
+        @if (filteredCustomersList.length) {
+        {{ rangeStart }}–{{ rangeEnd }} sur {{ filteredCustomersList.length }} clients
+        } @else {
+        0 client
+        }
+      </span>
+
+      <div style="display: flex; align-items: center; gap: 8px; margin-left: 16px;">
+        <span class="text-muted" style="font-size: 12px;">Lignes par page:</span>
+        <p-dropdown [options]="pageSizeOptions" [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange($event)"
+          styleClass="aliagri-select" [style]="{ width: '80px', height: '34px' }" appendTo="body">
+        </p-dropdown>
+      </div>
+    </div>
+
+    @if (totalPages > 1) {
+    <nav class="pagination" aria-label="Pagination">
+      <button type="button" class="page-btn" [disabled]="page === 1" (click)="goTo(page - 1)"
+        aria-label="Page précédente"><i class="pi pi-chevron-left"></i></button>
+      @for (n of pages; track n) {
+      <button type="button" class="page-btn" [class.active]="n === page"
+        [attr.aria-current]="n === page ? 'page' : null" (click)="goTo(n)">{{ n }}</button>
+      }
+      <button type="button" class="page-btn" [disabled]="page === totalPages" (click)="goTo(page + 1)"
+        aria-label="Page suivante"><i class="pi pi-chevron-right"></i></button>
+    </nav>
+    }
+  </div>
+</section>
+
+<!-- Add / edit dialog -->
+<p-dialog [header]="isEditing ? 'Modifier le client' : 'Nouveau client'" [(visible)]="displayModal" [modal]="true"
+  [style]="{ width: '500px' }" [draggable]="false" [resizable]="false" styleClass="premium-dialog">
+
   <div class="modal-form">
     <div class="form-group">
-      <label>Nom complet</label>
-      <input type="text" pInputText [(ngModel)]="newCustomer.name" placeholder="Ex. Hassan Azhaf" />
+      <label for="c-name">Nom complet</label>
+      <input id="c-name" type="text" pInputText [(ngModel)]="newCustomer.name" placeholder="Ex. Hassan Azhaf"
+        autocomplete="off" />
     </div>
 
     <div class="form-group">
-      <label>CIN / Carte Nationale</label>
-      <input type="text" pInputText [(ngModel)]="newCustomer.idCardNumber" placeholder="Ex. Z135296" />
+      <label for="c-cin">CIN / Carte Nationale</label>
+      <input id="c-cin" type="text" pInputText [(ngModel)]="newCustomer.idCardNumber" placeholder="Ex. Z135296"
+        autocomplete="off" />
     </div>
 
     <div class="form-group">
-      <label>Adresse</label>
-      <input type="text" pInputText [(ngModel)]="newCustomer.address" placeholder="Ex. Marrakech" />
+      <label for="c-address">Adresse</label>
+      <input id="c-address" type="text" pInputText [(ngModel)]="newCustomer.address" placeholder="Ex. Marrakech"
+        autocomplete="off" />
     </div>
   </div>
 
   <ng-template pTemplate="footer">
     <div class="dialog-footer">
-      <button class="btn btn-secondary" (click)="displayModal = false">Annuler</button>
-      <button class="btn btn-primary" (click)="saveCustomer()">Enregistrer</button>
+      <button type="button" class="btn btn-secondary" (click)="displayModal = false">Annuler</button>
+      <button type="button" class="btn btn-primary" [disabled]="saving" (click)="saveCustomer()">
+        {{ saving ? 'Enregistrement…' : 'Enregistrer' }}
+      </button>
     </div>
   </ng-template>
 </p-dialog>

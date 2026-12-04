@@ -24,6 +24,35 @@ export interface Unit {
   name: string;
 }
 
+export interface StockLot {
+  id: number;
+  source: 'PURCHASE' | 'OPENING' | 'ADJUSTMENT';
+  providerName: string | null;
+  receivedDate: string;
+  batchNumber: string | null;
+  expiryDate: string | null;
+  initialQuantity: number;
+  remainingQuantity: number;
+  unitCost: number | null;
+}
+
+export interface ProductStock {
+  productId: number;
+  name: string;
+  licenseNumber: string | null;
+  category: string | null;
+  unit: string | null;
+  totalStock: number;
+  averageCost: number | null;
+  stockValue: number;
+  tiers: {
+    unitCost: number | null;
+    remainingQuantity: number;
+    lotCount: number;
+  }[];
+  lots: StockLot[];
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -33,6 +62,12 @@ export class ProductService {
 
   getProducts(): Observable<Product[]> {
     return this.http.get<Product[]>(this.apiUrl);
+  }
+
+  getAvailableStock(productId: number): Observable<ProductStock> {
+    return this.http.get<ProductStock>(`${this.apiUrl}/${productId}/stock`, {
+      params: { onlyAvailable: 'true' },
+    });
   }
 
   createProduct(product: Product): Observable<Product> {

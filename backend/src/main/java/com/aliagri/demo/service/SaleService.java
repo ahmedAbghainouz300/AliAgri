@@ -24,6 +24,7 @@ public class SaleService {
         private final SaleRepository saleRepository;
         private final CustomerRepository customerRepository;
         private final ProductRepository productRepository;
+        private final StockService stockService;
 
         @Transactional
         public SaleResponse createSale(SaleRequest request) {
@@ -39,21 +40,21 @@ public class SaleService {
                         if (!product.isActive()) {
                                 throw new RuntimeException("Product is archived and cannot be sold.");
                         }
-
-                        if (product.getStockQuantity().compareTo(itemReq.quantity()) < 0) {
-                                throw new RuntimeException("Not enough stock for product: " + product.getName());
-                        }
-
-                        // Deduct stock
-                        product.setStockQuantity(product.getStockQuantity().subtract(itemReq.quantity()));
-                        productRepository.save(product);
-
-                        // Add item (Snapshot happens inside the constructor)
                         SaleItem saleItem = new SaleItem(product, itemReq.quantity(), itemReq.price());
                         sale.addItem(saleItem);
                 }
 
                 Sale savedSale = saleRepository.save(sale);
+                for (int i = 0; i < savedSale.getItems().size(); i++) {
+                        SaleItem savedItem = savedSale.getItems().get(i);
+                        SaleRequest.SaleItemRequest itemRequest = request.items().get(i);
+                        List<StockService.LotPick> picks = itemRequest.allocations() == null
+                                        ? List.of()
+                                        : itemRequest.allocations().stream()
+                                                        .map(a -> new StockService.LotPick(a.lotId(), a.quantity()))
+                                                        .toList();
+                        stockService.allocate(savedItem, picks);
+                }
                 return mapToResponse(savedSale);
         }
 
@@ -75,7 +76,11 @@ public class SaleService {
         public void deleteSale(Long id) {
                 Sale sale = saleRepository.findById(id)
                                 .orElseThrow(() -> new RuntimeException("Sale not found"));
-                saleRepository.delete(sale);
+                if (!sale.isCancelled()) {
+                        stockService.restoreSale(sale);
+                        sale.setCancelled(true);
+                        saleRepository.save(sale);
+                }
         }
 
         // --- The Mapper Method ---

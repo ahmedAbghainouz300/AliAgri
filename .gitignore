@@ -1,21 +1,57 @@
-# Environment
+# ---------- Secrets & environment ----------
 .env
+.env.*
+!.env.example
 *.env.local
+application-local.*
+application-secrets.*
+*.pem
+*.key
+*.p12
+*.jks
 
-# Backend
+# ---------- Backend (Spring Boot / Maven) ----------
 backend/target/
 backend/.mvn/wrapper/maven-wrapper.jar
-backend/.idea/
-*.iml
+backend/HELP.md
+backend/bin/
+.apt_generated/
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache/
 
-# Frontend
+# ---------- Frontend (Angular) ----------
 frontend/node_modules/
 frontend/dist/
 frontend/.angular/
+frontend/coverage/
+frontend/out-tsc/
+frontend/.sass-cache/
+npm-debug.log*
+yarn-error.log*
 
-# Docker
+# ---------- IDEs ----------
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# ---------- Docker & delivery artifacts ----------
 pgdata/
+backups/
+*.sql.gz
+*.tar
+*.tar.gz
 
-# OS
+# ---------- Logs & temp ----------
+*.log
+logs/
+tmp/
+
+# ---------- OS ----------
 .DS_Store
 Thumbs.db
+Desktop.ini

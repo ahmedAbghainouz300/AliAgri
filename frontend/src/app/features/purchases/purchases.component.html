@@ -1,21 +1,31 @@
-<!-- Toast Notifications -->
 <p-toast position="bottom-right" [life]="4000"></p-toast>
 
-<!-- Page Header -->
-<header class="page-head">
-  <div>
-    <h1>Achats</h1>
-    <p>Enregistrez et gérez vos approvisionnements en produits.</p>
-  </div>
-  <div class="head-actions">
-    <button type="button" class="btn btn-primary" (click)="showModal()">
-      <i class="pi pi-plus"></i> Nouvel achat
-    </button>
+<header class="hero-header">
+  <div class="hero-content">
+    <div class="hero-icon"><i class="pi pi-shopping-cart"></i></div>
+    <div>
+      <h1 class="hero-title">Achats</h1>
+      <p class="hero-subtitle">Enregistrez et gérez vos approvisionnements en produits.</p>
+    </div>
   </div>
 </header>
 
-<!-- Table Card -->
 <section class="management-card">
+  <div class="card-header-premium">
+    <div class="header-left">
+      <div class="header-icon"><i class="pi pi-truck"></i></div>
+      <div>
+        <h2 class="header-title">Historique des achats</h2>
+        <p class="header-subtitle">Tous les approvisionnements enregistrés.</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-primary" (click)="showModal()">
+        <i class="pi pi-plus"></i> Nouvel achat
+      </button>
+    </div>
+  </div>
+
   <div class="table-container">
     <table class="premium-table">
       <thead>
@@ -49,7 +59,7 @@
         </tr>
         }
         } @else {
-        @for (purchase of purchases; track purchase.id) {
+        @for (purchase of pagedPurchases; track purchase.id) {
         <tr>
           <td>
             <div class="fw-bold">#{{ purchase.id }}</div>
@@ -92,6 +102,38 @@
         }
       </tbody>
     </table>
+  </div>
+
+  <div class="table-footer">
+    <div class="d-flex align-items-center gap-3">
+      <span>
+        @if (purchases.length) {
+        {{ rangeStart }}–{{ rangeEnd }} sur {{ purchases.length }} achats
+        } @else {
+        0 achat
+        }
+      </span>
+
+      <div style="display: flex; align-items: center; gap: 8px; margin-left: 16px;">
+        <span class="text-muted" style="font-size: 12px;">Lignes par page:</span>
+        <p-dropdown [options]="pageSizeOptions" [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange($event)"
+          styleClass="aliagri-select" [style]="{ width: '80px', height: '34px' }" appendTo="body">
+        </p-dropdown>
+      </div>
+    </div>
+
+    @if (totalPages > 1) {
+    <nav class="pagination" aria-label="Pagination">
+      <button type="button" class="page-btn" [disabled]="page === 1" (click)="goTo(page - 1)"
+        aria-label="Page précédente"><i class="pi pi-chevron-left"></i></button>
+      @for (n of pages; track n) {
+      <button type="button" class="page-btn" [class.active]="n === page"
+        [attr.aria-current]="n === page ? 'page' : null" (click)="goTo(n)">{{ n }}</button>
+      }
+      <button type="button" class="page-btn" [disabled]="page === totalPages" (click)="goTo(page + 1)"
+        aria-label="Page suivante"><i class="pi pi-chevron-right"></i></button>
+    </nav>
+    }
   </div>
 </section>
 

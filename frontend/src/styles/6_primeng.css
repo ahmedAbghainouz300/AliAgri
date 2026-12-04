@@ -1,0 +1,402 @@
+/* =========================================================
+   10. PRIMENG DROPDOWNS
+   ========================================================= */
+p-dropdown, p-calendar { display: block; min-width: 0; }
+.p-dropdown.aliagri-select {
+  display: flex !important;
+  align-items: center;
+  width: 100% !important;
+  height: 44px;
+  position: relative;
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: none !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.p-dropdown.aliagri-select:not(.p-disabled):hover { border-color: #A8BDAA !important; }
+.p-dropdown.aliagri-select.p-focus,
+.p-dropdown.aliagri-select.p-dropdown-open {
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.10) !important;
+}
+.p-dropdown.aliagri-select .p-dropdown-label,
+.p-dropdown.aliagri-select .p-dropdown-label.p-inputtext {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto !important;
+  height: 100% !important;
+  margin: 0;
+  padding: 0 0 0 16px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--color-text) !important;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.p-dropdown.aliagri-select .p-dropdown-label.p-placeholder { color: var(--color-text-muted) !important; }
+.p-dropdown.aliagri-select .p-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 40px;
+  width: 40px !important;
+  height: 100%;
+  background: transparent !important;
+  border: 0 !important;
+  color: var(--color-text-secondary) !important;
+}
+.p-dropdown.aliagri-select .p-dropdown-trigger-icon { width: 12px; height: 12px; transition: transform 0.2s ease; }
+.p-dropdown.aliagri-select.p-dropdown-open .p-dropdown-trigger-icon { transform: rotate(180deg); color: var(--color-primary); }
+.p-dropdown.aliagri-select .p-dropdown-clear-icon {
+  position: static !important;
+  transform: none !important;
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  margin: 0 2px 0 0 !important;
+  padding: 6px;
+  box-sizing: content-box;
+  border-radius: 8px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.p-dropdown.aliagri-select .p-dropdown-clear-icon:hover { background: var(--color-surface-hover); color: var(--color-text); }
+.p-dropdown-panel.aliagri-select-panel {
+  min-width: 200px;
+  margin-top: 6px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-dropdown);
+  overflow: hidden;
+  z-index: 1100;
+}
+.aliagri-select-panel .p-dropdown-items-wrapper { max-height: 240px; padding: 6px; overflow-y: auto; }
+.aliagri-select-panel .p-dropdown-items { margin: 0; padding: 0; list-style: none; }
+.aliagri-select-panel .p-dropdown-item {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 12px;
+  margin: 2px 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.aliagri-select-panel .p-dropdown-item:not(.p-highlight):hover { background: #F4F7F2; color: var(--color-primary); }
+.aliagri-select-panel .p-dropdown-item.p-highlight { background: #EAF3EA; color: var(--color-primary); font-weight: 700; }
+.aliagri-select-panel .p-dropdown-empty-message { padding: 12px; color: var(--color-text-muted); font-size: 13px; }
+
+/* =========================================================
+   11. PRIMENG DIALOGS
+   ========================================================= */
+.p-dialog-mask { background-color: rgba(18, 38, 28, 0.50) !important; backdrop-filter: blur(3px); }
+.premium-dialog {
+  max-width: 90vw !important;
+  background: var(--color-surface) !important;
+  border: none !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-dialog) !important;
+  overflow: hidden !important;
+}
+.premium-dialog .p-dialog-header {
+  padding: 24px 32px !important;
+  background: var(--color-surface) !important;
+  border-bottom: 1px solid var(--color-border) !important;
+}
+.premium-dialog .p-dialog-title {
+  color: var(--color-text) !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 20px !important;
+  font-weight: 800 !important;
+}
+.premium-dialog .p-dialog-content {
+  padding: 32px !important;
+  background: var(--color-surface) !important;
+  overflow-x: hidden !important;
+}
+.premium-dialog .p-dialog-footer {
+  padding: 20px 32px 32px !important;
+  background: var(--color-surface) !important;
+  border-top: none !important;
+}
+.premium-dialog .p-dialog-header .p-dialog-header-icon {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 7px;
+  box-sizing: content-box;
+  border: none !important;
+  border-radius: 8px;
+  background: transparent !important;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.premium-dialog .p-dialog-header .p-dialog-header-icon:hover { background: var(--color-surface-hover) !important; color: var(--color-text) !important; }
+.premium-dialog .p-dialog-header .p-dialog-header-icon:active { background: #E3E6DD !important; }
+.premium-dialog .p-dialog-header .p-dialog-header-icon svg,
+.premium-dialog .p-dialog-header .p-dialog-header-icon .pi {
+  width: 14px !important;
+  height: 14px !important;
+  font-size: 14px !important;
+  fill: currentColor !important;
+}
+.dialog-footer { display: flex; justify-content: flex-end; gap: 12px; }
+
+/* =========================================================
+   12. PRIMENG CONFIRM DIALOG
+   ========================================================= */
+.p-confirm-dialog {
+  width: 450px !important;
+  padding: 0 !important;
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15) !important;
+}
+.p-confirm-dialog .p-dialog-header {
+  padding: 24px 24px 16px !important;
+  background: var(--color-surface) !important;
+  border-bottom: none !important;
+}
+.p-confirm-dialog .p-dialog-title {
+  color: var(--color-text) !important;
+  font-size: 20px !important;
+  font-weight: 800 !important;
+}
+.p-confirm-dialog .p-dialog-content {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  padding: 0 24px 24px !important;
+  background: var(--color-surface) !important;
+  color: var(--color-text-secondary) !important;
+  font-size: 15px !important;
+}
+.p-confirm-dialog .p-confirm-dialog-icon { color: var(--color-danger) !important; font-size: 28px !important; }
+.p-confirm-dialog .p-dialog-footer {
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: 12px !important;
+  padding: 0 24px 24px !important;
+  background: var(--color-surface) !important;
+  border-top: none !important;
+}
+.p-confirm-dialog .p-dialog-footer .p-button {
+  height: 42px !important;
+  padding: 0 20px !important;
+  border-radius: var(--radius-md) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.p-confirm-dialog .p-dialog-footer .p-button.p-confirm-dialog-reject {
+  background: var(--color-surface) !important;
+  color: var(--color-text) !important;
+  border: 1px solid var(--color-border) !important;
+}
+.p-confirm-dialog .p-dialog-footer .p-button.p-confirm-dialog-reject:hover { background: var(--color-background) !important; }
+.p-confirm-dialog .p-dialog-footer .p-button.p-confirm-dialog-accept {
+  background: var(--color-danger) !important;
+  color: #FFFFFF !important;
+  border: 1px solid var(--color-danger) !important;
+}
+.p-confirm-dialog .p-dialog-footer .p-button.p-confirm-dialog-accept:hover { background: #B91C1C !important; }
+
+/* =========================================================
+   13. PRIMENG INPUT NUMBER
+   ========================================================= */
+.p-inputnumber-input { height: 44px !important; border-radius: var(--radius-md) !important; }
+.p-inputnumber-button {
+  width: 30px !important;
+  background: var(--color-background) !important;
+  border: none !important;
+  color: var(--color-text-secondary) !important;
+}
+.p-inputnumber-button:hover { background: var(--color-border) !important; color: var(--color-text) !important; }
+.p-inputnumber-button .pi { font-size: 12px !important; }
+
+/* =========================================================
+   14. PRIMENG CALENDAR
+   ========================================================= */
+.p-calendar.premium-calendar {
+  display: flex !important;
+  align-items: center;
+  width: 100% !important;
+  height: 44px;
+  padding: 0 4px 0 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.p-calendar.premium-calendar:hover { border-color: #A8BDAA; }
+.p-calendar.premium-calendar:focus-within { border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.10); }
+.p-calendar.premium-calendar input.p-inputtext {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 14px;
+}
+.p-calendar.premium-calendar .p-datepicker-trigger {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  background: transparent !important;
+  border: 0 !important;
+  color: var(--color-text-secondary) !important;
+  box-shadow: none !important;
+}
+.p-calendar.premium-calendar .p-datepicker-trigger:hover { color: var(--color-primary) !important; }
+.p-datepicker {
+  z-index: 1000 !important;
+  margin-top: 4px !important;
+  padding: 12px !important;
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-dropdown) !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+}
+.p-datepicker .p-datepicker-header {
+  margin-bottom: 8px !important;
+  padding-bottom: 8px !important;
+  background: transparent !important;
+  border-bottom: 1px solid var(--color-border) !important;
+}
+.p-datepicker .p-datepicker-title { color: var(--color-text) !important; font-weight: 700 !important; }
+.p-datepicker table td > span {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: var(--radius-sm) !important;
+  color: var(--color-text) !important;
+}
+.p-datepicker table td > span:hover { background: var(--color-background) !important; }
+.p-datepicker table td.p-datepicker-today > span { background: var(--color-background) !important; color: var(--color-primary) !important; font-weight: 700 !important; }
+.p-datepicker table td > span.p-highlight { background: var(--color-primary) !important; color: #FFFFFF !important; font-weight: 700 !important; }
+.p-datepicker table td.p-datepicker-other-month > span { color: var(--color-text-muted) !important; }
+
+/* =========================================================
+   17. PREMIUM TOAST NOTIFICATIONS
+   ========================================================= */
+.p-toast {
+  z-index: 1200 !important;
+  width: 360px !important;
+  max-width: calc(100vw - 32px);
+  opacity: 1 !important;
+}
+.p-toast .p-toast-message {
+  position: relative;
+  margin-bottom: 12px !important;
+  padding: 0 !important;
+  background: #FFFFFF !important;
+  border: 1px solid var(--color-border) !important;
+  border-left: 4px solid var(--color-primary) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--shadow-toast) !important;
+  overflow: hidden;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+}
+.p-toast .p-toast-message-content {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-height: 72px;
+  padding: 14px 16px !important;
+  background: transparent !important;
+  border: none !important;
+}
+.p-toast .p-toast-message-icon {
+  flex: 0 0 34px;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin: 0 !important;
+  border-radius: 50%;
+  font-size: 16px !important;
+}
+.p-toast .p-toast-message-text {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1;
+  min-width: 0;
+  gap: 3px !important;
+  margin: 0 !important;
+}
+.p-toast .p-toast-summary {
+  display: block;
+  margin: 0 !important;
+  color: var(--color-text) !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.4;
+}
+.p-toast .p-toast-detail {
+  display: block;
+  margin: 0 !important;
+  color: var(--color-text-secondary) !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 1.5;
+}
+.p-toast .p-toast-message.p-toast-message-success { background: #FFFFFF !important; border-left-color: #15803D !important; }
+.p-toast .p-toast-message-success .p-toast-message-icon { background: #DCFCE7 !important; color: #15803D !important; }
+.p-toast .p-toast-message.p-toast-message-error { background: #FFFFFF !important; border-left-color: #DC2626 !important; }
+.p-toast .p-toast-message-error .p-toast-message-icon { background: #FEE2E2 !important; color: #DC2626 !important; }
+.p-toast .p-toast-message.p-toast-message-warn { background: #FFFFFF !important; border-left-color: #D97706 !important; }
+.p-toast .p-toast-message-warn .p-toast-message-icon { background: #FEF3C7 !important; color: #D97706 !important; }
+.p-toast .p-toast-message.p-toast-message-info { background: #FFFFFF !important; border-left-color: #2563EB !important; }
+.p-toast .p-toast-message-info .p-toast-message-icon { background: #DBEAFE !important; color: #2563EB !important; }
+.p-toast .p-toast-icon-close {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px;
+  width: 28px !important;
+  height: 28px !important;
+  margin: 0 0 0 auto !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 7px !important;
+  color: #89938B !important;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.p-toast .p-toast-icon-close:hover { background: #F3F4F0 !important; color: var(--color-text) !important; }
+.p-toast .p-toast-icon-close .p-toast-icon-close-icon { font-size: 12px !important; }
+@media (max-width: 480px) {
+  .p-toast { width: calc(100vw - 24px) !important; left: 12px !important; right: 12px !important; }
+  .p-toast .p-toast-message-content { padding: 12px !important; }
+}

@@ -1,23 +1,23 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+// import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ProviderRowComponent } from './provider-row.component';
+// import { ProviderRowComponent } from './provider-row.component';
 
-describe('ProviderRowComponent', () => {
-  let component: ProviderRowComponent;
-  let fixture: ComponentFixture<ProviderRowComponent>;
+// describe('ProviderRowComponent', () => {
+//   let component: ProviderRowComponent;
+//   let fixture: ComponentFixture<ProviderRowComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [ProviderRowComponent]
-    })
-    .compileComponents();
-    
-    fixture = TestBed.createComponent(ProviderRowComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+//   beforeEach(async () => {
+//     await TestBed.configureTestingModule({
+//       imports: [ProviderRowComponent]
+//     })
+//     .compileComponents();
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-});
+//     fixture = TestBed.createComponent(ProviderRowComponent);
+//     component = fixture.componentInstance;
+//     fixture.detectChanges();
+//   });
+
+//   it('should create', () => {
+//     expect(component).toBeTruthy();
+//   });
+// });

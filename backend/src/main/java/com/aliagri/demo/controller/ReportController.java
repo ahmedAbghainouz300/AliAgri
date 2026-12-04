@@ -37,10 +37,8 @@ public class ReportController {
     public List<ReportRowDto> getReportData(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
-            @RequestParam(required = false) Long customerId,
-            @RequestParam(required = false) Long providerId,
-            @RequestParam(required = false) Long productId) {
-        ReportFilterDto filter = new ReportFilterDto(startDate, endDate, customerId, providerId, productId);
+            @RequestParam(required = false) String search) {
+        ReportFilterDto filter = new ReportFilterDto(startDate, endDate, search);
         return reportService.getReport(filter);
     }
 

@@ -1,0 +1,163 @@
+/* =========================================================
+   PAGINATION & TABLE FOOTER (REFINED)
+   ========================================================= */
+
+.table-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  padding: 13px 24px;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.footer-left,
+.table-footer-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.page-size-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-secondary);
+  font-size: 12.5px;
+}
+
+/* Compact page-size dropdown */
+.page-size-dropdown.p-dropdown.aliagri-select {
+  height: 32px !important;
+  min-width: 68px !important;
+  width: 68px !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--color-border) !important;
+  background: var(--color-surface) !important;
+  box-shadow: none !important;
+  align-items: center;
+}
+
+.page-size-dropdown.p-dropdown.aliagri-select:not(.p-disabled):hover {
+  border-color: #C8DEC9 !important;
+  background: #FAFDF9 !important;
+}
+
+.page-size-dropdown.p-dropdown.aliagri-select.p-focus {
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.14) !important;
+}
+
+.page-size-dropdown.p-dropdown .p-dropdown-label {
+  padding: 0 0 0 10px !important;
+  line-height: 30px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: var(--color-text) !important;
+}
+
+.page-size-dropdown.p-dropdown .p-dropdown-trigger {
+  width: 26px !important;
+  flex: 0 0 26px !important;
+  color: var(--color-text-secondary) !important;
+}
+
+/* PrimeNG dropdown overlay panel fix */
+.p-dropdown-panel.page-size-panel,
+.p-dropdown-panel {
+  z-index: 1300 !important;
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 10px 25px rgba(18, 38, 28, 0.12) !important;
+  margin-top: 4px !important;
+  overflow: hidden;
+}
+
+.p-dropdown-panel .p-dropdown-items {
+  padding: 4px !important;
+}
+
+.p-dropdown-panel .p-dropdown-item {
+  padding: 7px 12px !important;
+  border-radius: 7px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: var(--color-text) !important;
+}
+
+.p-dropdown-panel .p-dropdown-item:hover {
+  background: #EAF5EC !important;
+  color: var(--color-primary) !important;
+}
+
+.p-dropdown-panel .p-dropdown-item.p-highlight {
+  background: var(--color-primary) !important;
+  color: #fff !important;
+}
+
+/* Pagination buttons */
+.pagination {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.page-btn {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text);
+  font: 600 12.5px/1 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.page-btn .pi {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+.page-btn:hover:not(:disabled):not(.active) {
+  background: #EAF5EC;
+  color: var(--color-primary);
+  border-color: #C8DEC9;
+}
+
+.page-btn:hover:not(:disabled):not(.active) .pi {
+  color: var(--color-primary);
+}
+
+.page-btn.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+.page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: #FAFAF8;
+}
+
+@media (max-width: 640px) {
+  .table-footer {
+    padding: 12px 16px;
+    justify-content: center;
+  }
+}

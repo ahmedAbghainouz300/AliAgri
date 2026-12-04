@@ -8,6 +8,10 @@ export interface SaleRequest {
     productId: number;
     quantity: number;
     price: number;
+    allocations: {
+      lotId: number;
+      quantity: number;
+    }[];
   }[];
 }
 

@@ -1,0 +1,53 @@
+/* =========================================================
+   3. GLOBAL RESET & BASE
+   ========================================================= */
+* {
+  box-sizing: border-box;
+}
+html, body {
+  margin: 0;
+  min-height: 100%;
+}
+body {
+  background-color: var(--color-background);
+  color: var(--color-text);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+button, input, textarea, select {
+  font-family: inherit;
+}
+
+/* =========================================================
+   UTILITY CLASSES
+   ========================================================= */
+.d-flex { display: flex; }
+.justify-content-between { justify-content: space-between; }
+.align-items-center { align-items: center; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 16px; }
+.mb-4 { margin-bottom: 24px; }
+.p-0 { padding: 0; }
+.text-end { text-align: right; }
+.fw-bold { font-weight: 700; }
+.text-muted { color: var(--color-text-muted); font-size: 13px; }
+.w-full { width: 100%; }
+.text-success { color: var(--color-success) !important; }
+.text-warning { color: var(--color-warning) !important; }
+
+/* =========================================================
+   ANIMATIONS
+   ========================================================= */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@keyframes notice-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}

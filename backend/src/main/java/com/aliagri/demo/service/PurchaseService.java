@@ -24,6 +24,7 @@ public class PurchaseService {
     private final PurchaseRepository purchaseRepository;
     private final ProviderRepository providerRepository;
     private final ProductRepository productRepository;
+    private final StockService stockService;
 
     @Transactional
     public PurchaseResponse createPurchase(PurchaseRequest request) {
@@ -36,15 +37,14 @@ public class PurchaseService {
             Product product = productRepository.findById(itemReq.productId())
                     .orElseThrow(() -> new RuntimeException("Product not found"));
 
-            // INCREASE STOCK
-            product.setStockQuantity(product.getStockQuantity().add(itemReq.quantity()));
-            productRepository.save(product);
-
             PurchaseItem purchaseItem = new PurchaseItem(product, itemReq.quantity(), itemReq.price());
             purchase.addItem(purchaseItem);
         }
 
         Purchase savedPurchase = purchaseRepository.save(purchase);
+        for (PurchaseItem item : savedPurchase.getItems()) {
+            stockService.receive(item);
+        }
         return mapToResponse(savedPurchase);
     }
 
@@ -59,8 +59,9 @@ public class PurchaseService {
     public void deletePurchase(Long id) {
         Purchase purchase = purchaseRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Purchase not found"));
-        // Note: For a real app, you might want to decrease stock back if a purchase is deleted.
-        // We will keep it simple for now.
+        for (PurchaseItem item : purchase.getItems()) {
+            stockService.cancelReceive(item);
+        }
         purchaseRepository.delete(purchase);
     }
 

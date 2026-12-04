@@ -1,0 +1,141 @@
+/* =========================================================
+   5. CARDS & CONTAINERS
+   ========================================================= */
+.card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+/* =========================================================
+   6. TABLES
+   ========================================================= */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+thead tr {
+  background: var(--color-background);
+  border-bottom: 1px solid var(--color-border);
+}
+th {
+  padding: 14px 20px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+tbody tr {
+  border-bottom: 1px solid var(--color-border);
+  transition: background-color 0.2s ease;
+}
+tbody tr:hover {
+  background-color: var(--color-surface-hover);
+}
+td {
+  padding: 18px 20px;
+  color: var(--color-text);
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+/* =========================================================
+   7. STATUS BADGES
+   ========================================================= */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.badge .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.badge-success {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+.badge-success .dot { background: var(--color-success); }
+.badge-warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+.badge-warning .dot { background: var(--color-warning); }
+.badge-danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+.badge-danger .dot { background: var(--color-danger); }
+
+/* =========================================================
+   8. FORMS & INPUTS
+   ========================================================= */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.form-group label {
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+input.form-control,
+input.p-inputtext,
+textarea.p-inputtext {
+  width: 100%;
+  height: 44px;
+  padding: 0 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: 14px;
+  font-family: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+input.form-control:focus,
+input.p-inputtext:focus,
+textarea.p-inputtext:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.10);
+  outline: none;
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* =========================================================
+   9. FILTER BAR
+   ========================================================= */
+.filters-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1.5fr)) auto;
+  gap: 16px;
+  align-items: end;
+}
+.filters-actions {
+  display: flex;
+  gap: 8px;
+}
+@media (max-width: 1100px) {
+  .filters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filters-actions { grid-column: 1 / -1; justify-content: flex-end; }
+}

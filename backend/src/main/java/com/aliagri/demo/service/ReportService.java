@@ -23,6 +23,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -43,60 +44,65 @@ public class ReportService {
     private static final String ACHAT_QTY_SUFFIX = " unites";
 
     // ============================================================
-    // 1. NEW: JSON Report Data (for the Fancy Table)
+    // 1. JSON Report Data: date range + one search box
     // ============================================================
     public List<ReportRowDto> getReport(ReportFilterDto filter) {
+        LocalDate start = filter.startDate() != null ? filter.startDate() : LocalDate.of(1, 1, 1);
+        LocalDate end = filter.endDate() != null ? filter.endDate() : LocalDate.of(9999, 12, 31);
+        String pattern = toLikePattern(filter.search());
+
         List<ReportRowDto> rows = new ArrayList<>();
 
-        // Fetch Sales
-        List<Sale> sales = saleRepository.findFilteredSales(
-                filter.startDate(), filter.endDate(), filter.customerId(), filter.productId());
-
-        for (Sale sale : sales) {
-            for (SaleItem item : sale.getItems()) {
-                rows.add(new ReportRowDto(
-                        sale.getId(),
-                        "VENTE",
-                        sale.getSaleDate(),
-                        sale.getCustomerNameSnapshot(),
-                        sale.getCustomerCinSnapshot(),
-                        item.getProductNameSnapshot(),
-                        item.getLicenseNumberSnapshot(),
-                        item.getUnitSnapshot(),
-                        item.getQuantity(),
-                        item.getPrice(),
-                        item.getPrice().multiply(item.getQuantity())));
-            }
+        for (SaleItem item : saleRepository.searchItems(start, end, pattern)) {
+            Sale sale = item.getSale();
+            rows.add(new ReportRowDto(
+                    sale.getId(),
+                    "VENTE",
+                    sale.getSaleDate(),
+                    sale.getCustomerNameSnapshot(),
+                    sale.getCustomerCinSnapshot(),
+                    item.getProductNameSnapshot(),
+                    item.getLicenseNumberSnapshot(),
+                    item.getUnitSnapshot(),
+                    item.getQuantity(),
+                    item.getPrice(),
+                    item.getPrice().multiply(item.getQuantity())));
         }
 
-        // Fetch Purchases
-        List<Purchase> purchases = purchaseRepository.findFilteredPurchases(
-                filter.startDate(), filter.endDate(), filter.providerId(), filter.productId());
-
-        for (Purchase purchase : purchases) {
-            for (PurchaseItem item : purchase.getItems()) {
-                rows.add(new ReportRowDto(
-                        purchase.getId(),
-                        "ACHAT",
-                        purchase.getPurchaseDate(),
-                        purchase.getProviderNameSnapshot(),
-                        purchase.getProvider().getPhone(),
-                        item.getProductNameSnapshot(),
-                        item.getLicenseNumberSnapshot(),
-                        item.getUnitSnapshot(),
-                        item.getQuantity(),
-                        item.getPrice(),
-                        item.getPrice().multiply(item.getQuantity())));
-            }
+        for (PurchaseItem item : purchaseRepository.searchItems(start, end, pattern)) {
+            Purchase purchase = item.getPurchase();
+            rows.add(new ReportRowDto(
+                    purchase.getId(),
+                    "ACHAT",
+                    purchase.getPurchaseDate(),
+                    purchase.getProviderNameSnapshot(),
+                    purchase.getProvider().getPhone(),
+                    item.getProductNameSnapshot(),
+                    item.getLicenseNumberSnapshot(),
+                    item.getUnitSnapshot(),
+                    item.getQuantity(),
+                    item.getPrice(),
+                    item.getPrice().multiply(item.getQuantity())));
         }
 
         return rows.stream()
                 .sorted(Comparator.comparing(ReportRowDto::date).reversed())
-                .collect(java.util.stream.Collectors.toList());
+                .collect(Collectors.toList());
+    }
+
+    private static String toLikePattern(String search) {
+        if (search == null || search.isBlank()) {
+            return "%";
+        }
+        String escaped = search.trim().toLowerCase(Locale.ROOT)
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_");
+        return "%" + escaped + "%";
     }
 
     // ============================================================
-    // 2. EXISTING: Excel Report Generation (untouched)
+    // 2. Excel Report Generation (Official ONSSA format - unchanged)
     // ============================================================
     public ByteArrayInputStream generateRegistreExcel() throws IOException {
         List<Sale> sales = saleRepository.findAllWithDetails();

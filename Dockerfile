@@ -1,3 +1,6 @@
+# Build from the repository root:  docker build -t skiesthename/aliagri:1.0.0 .
+# Expected layout: ./frontend  ./backend  ./entrypoint.sh  ./Dockerfile
+
 # STAGE 1: Angular
 FROM node:20-alpine AS frontend-build
 WORKDIR /app
@@ -14,7 +17,7 @@ RUN mvn -q dependency:go-offline
 COPY backend/src ./src
 RUN mvn -q clean package -DskipTests
 
-# STAGE 3: Final Image
+# STAGE 3: Final image (PostgreSQL + Spring Boot + Nginx)
 FROM alpine:3.19
 RUN apk add --no-cache openjdk21-jre-headless nginx postgresql16 postgresql16-client su-exec bash tzdata
 
@@ -23,9 +26,11 @@ COPY --from=frontend-build /app/dist/aliagri-frontend/browser /usr/share/nginx/h
 COPY --from=backend-build /app/target/*.jar /app/app.jar
 COPY entrypoint.sh /entrypoint.sh
 
-# /run/postgresql = unix socket + lock dir. Postgres on Alpine REFUSES to start without it.
-RUN chmod +x /entrypoint.sh \
-    && mkdir -p /run/postgresql /run/nginx /var/lib/postgresql/data \
+# sed: removes Windows line endings (CRLF), which otherwise break the script with "bad interpreter"
+# /run/postgresql: unix socket + lock dir. Postgres on Alpine REFUSES to start without it.
+RUN sed -i 's/\r$//' /entrypoint.sh \
+    && chmod +x /entrypoint.sh \
+    && mkdir -p /run/postgresql /run/nginx /var/lib/postgresql/data /backups \
     && chown postgres:postgres /run/postgresql /var/lib/postgresql/data
 
 ENV TZ=Africa/Casablanca \

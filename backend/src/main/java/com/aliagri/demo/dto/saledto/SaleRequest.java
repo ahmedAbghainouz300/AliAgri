@@ -10,6 +10,12 @@ public record SaleRequest(
     public record SaleItemRequest(
             Long productId,
             BigDecimal quantity,
-            BigDecimal price
+            BigDecimal price,
+            List<AllocationRequest> allocations
+    ) {}
+
+    public record AllocationRequest(
+            Long lotId,
+            BigDecimal quantity
     ) {}
 }

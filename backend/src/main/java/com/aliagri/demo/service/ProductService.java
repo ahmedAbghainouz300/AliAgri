@@ -10,6 +10,7 @@ import com.aliagri.demo.repository.ProductRepository;
 import com.aliagri.demo.repository.UnitRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -19,6 +20,7 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
     private final UnitRepository unitRepository;
+    private final StockService stockService;
 
     public List<ProductResponse> getAll() {
         return productRepository.findAll().stream().map(this::mapToResponse).toList();
@@ -28,14 +30,18 @@ public class ProductService {
         return mapToResponse(requireProduct(id));
     }
 
+    @Transactional
     public ProductResponse create(ProductRequest request) {
         Unit unit = unitRepository.findById(request.unitId())
                 .orElseThrow(() -> new RuntimeException("Unit not found"));
         Category category = categoryRepository.findById(request.categoryId())
                 .orElseThrow(() -> new RuntimeException("Category not found"));
 
-        Product product = new Product(request.name(), request.licenseNumber(), unit, request.stockQuantity(), category);
-        return mapToResponse(productRepository.save(product));
+        Product product = new Product(request.name(), request.licenseNumber(), unit,
+                request.stockQuantity() == null ? java.math.BigDecimal.ZERO : request.stockQuantity(), category);
+        Product saved = productRepository.save(product);
+        stockService.openingStock(saved, saved.getStockQuantity());
+        return mapToResponse(saved);
     }
 
     public ProductResponse update(Long id, ProductRequest request) {
@@ -48,7 +54,6 @@ public class ProductService {
         product.setName(request.name());
         product.setLicenseNumber(request.licenseNumber());
         product.setUnit(unit);
-        product.setStockQuantity(request.stockQuantity());
         product.setCategory(category);
 
         return mapToResponse(productRepository.save(product));

@@ -1,98 +1,159 @@
+<a class="skip-link" href="#main">Aller au contenu</a>
+
 <div class="app-container">
 
-  <!-- Sidebar -->
-  <aside class="sidebar">
+  @if (navOpen) {
+  <div class="backdrop" (click)="navOpen = false"></div>
+  }
 
-    <!-- Brand -->
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" [class.open]="navOpen" id="sidebar">
+
     <div class="sidebar-brand">
       <div class="logo-box">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-          stroke-linecap="round" stroke-linejoin="round">
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"></path>
           <path d="M5 19c3-5 6-8 10-10"></path>
         </svg>
       </div>
-      <span class="brand-text">AliAgri</span>
+      <div class="brand-words">
+        <span class="brand-text">AliAgri</span>
+        <span class="brand-tag">Gestion agricole</span>
+      </div>
+      <button type="button" class="close-nav" (click)="navOpen = false" aria-label="Fermer le menu">
+        <lucide-icon [img]="icons.X" size="20"></lucide-icon>
+      </button>
     </div>
 
-    <!-- Main Nav -->
-    <nav class="sidebar-nav">
-      <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
-        <lucide-icon [img]="icons.LayoutDashboard" size="20"></lucide-icon>
-        <span>Tableau de bord</span>
-      </a>
-      <a routerLink="/products" routerLinkActive="active" class="nav-item">
-        <lucide-icon [img]="icons.Package" size="20"></lucide-icon>
-        <span>Produits</span>
-      </a>
-      <a routerLink="/sales" routerLinkActive="active" class="nav-item">
-        <lucide-icon [img]="icons.ShoppingCart" size="20"></lucide-icon>
-        <span>Ventes</span>
-      </a>
-      <a routerLink="/purchases" routerLinkActive="active" class="nav-item">
-        <lucide-icon [img]="icons.Truck" size="20"></lucide-icon>
-        <span>Achats</span>
-      </a>
-      <a routerLink="/customers" routerLinkActive="active" class="nav-item">
-        <lucide-icon [img]="icons.Users" size="20"></lucide-icon>
-        <span>Clients</span>
-      </a>
-      <a routerLink="/providers" routerLinkActive="active" class="nav-item">
-        <lucide-icon [img]="icons.Truck" size="20"></lucide-icon>
-        <span>Fournisseurs</span>
-      </a>
-      <a routerLink="/reports" routerLinkActive="active" class="nav-item">
-        <lucide-icon [img]="icons.FileText" size="20"></lucide-icon>
-        <span>Rapports</span>
-      </a>
-      <a routerLink="/maintenance" routerLinkActive="active" class="nav-item">
-        <lucide-icon [img]="icons.Settings" size="20"></lucide-icon>
-        <span>Maintenance</span>
-      </a>
+    <nav class="sidebar-nav" aria-label="Navigation principale">
+      @for (group of nav; track group.label) {
+      <div class="nav-group">
+        <span class="nav-label">{{ group.label }}</span>
+        @for (item of group.items; track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-item">
+          <lucide-icon [img]="item.icon" size="19"></lucide-icon>
+          <span>{{ item.label }}</span>
+        </a>
+        }
+      </div>
+      }
     </nav>
 
-    <!-- Bottom Decoration (The leaves) -->
-    <div class="sidebar-decoration">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-        <path d="M0,100 C30,90 50,70 60,50 C70,70 80,90 100,100 Z" fill="rgba(255,255,255,0.05)" />
-      </svg>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="avatar">{{ initial }}</div>
+        <div class="user-info">
+          <span class="name">{{ user.name }}</span>
+          <span class="role">{{ user.role }}</span>
+        </div>
+        <button type="button" class="logout-btn" (click)="logout()" [attr.title]="'À bientôt, ' + user.name + ' !'"
+          aria-label="Se déconnecter">
+          <lucide-icon [img]="icons.LogOut" size="18"></lucide-icon>
+        </button>
+      </div>
+      <span class="version">AliAgri v{{ version }}</span>
     </div>
 
   </aside>
 
-  <!-- Main Wrapper -->
+  <!-- ================= MAIN ================= -->
   <div class="main-wrapper">
 
-    <!-- Topbar -->
     <header class="topbar">
-      <div class="search-box">
-        <lucide-icon [img]="icons.Search" size="18" class="search-icon"></lucide-icon>
-        <input type="text" placeholder="Rechercher...">
+      <button type="button" class="icon-btn menu-btn" (click)="navOpen = true" aria-label="Ouvrir le menu"
+        aria-controls="sidebar" [attr.aria-expanded]="navOpen">
+        <lucide-icon [img]="icons.Menu" size="22"></lucide-icon>
+      </button>
+
+      <!-- Quick search: jump to any page -->
+      <div class="search-wrap">
+        <div class="search-box" [class.focused]="searchOpen">
+          <lucide-icon [img]="icons.Search" size="18" class="search-icon"></lucide-icon>
+          <input #searchInput type="text" autocomplete="off" role="combobox" aria-controls="search-results"
+            [attr.aria-expanded]="searchOpen" aria-label="Aller à une page"
+            placeholder="Aller à… clients, stock, registre" [value]="query" (focus)="searchOpen = true"
+            (input)="onQuery($any($event.target).value)" (keydown)="onSearchKey($event)" />
+          @if (!query) {
+          <kbd class="kbd">Ctrl K</kbd>
+          }
+        </div>
+
+        @if (searchOpen) {
+        <div class="search-panel" id="search-results" role="listbox">
+          <span class="panel-label">{{ query ? 'Résultats' : 'Accès rapide' }}</span>
+          @for (item of results; track item.path; let i = $index) {
+          <button type="button" role="option" class="result" [class.active]="i === activeIndex"
+            [attr.aria-selected]="i === activeIndex" (mouseenter)="activeIndex = i" (click)="go(item)">
+            <span class="result-icon">
+              <lucide-icon [img]="item.icon" size="17"></lucide-icon>
+            </span>
+            <span class="result-label">{{ item.label }}</span>
+            @if (i === activeIndex) {
+            <span class="result-hint">Entrée</span>
+            }
+          </button>
+          } @empty {
+          <div class="search-empty">
+            Rien de tel ici. Essayez « clients » ou « stock ».
+          </div>
+          }
+        </div>
+        }
       </div>
 
       <div class="topbar-actions">
-        <button class="icon-btn">
-          <lucide-icon [img]="icons.Bell" size="20"></lucide-icon>
-          <span class="notification-dot"></span>
-        </button>
+        <span class="date-chip">
+          <lucide-icon [img]="icons.Calendar" size="16"></lucide-icon>
+          {{ today }}
+        </span>
 
-        <button class="icon-btn" (click)="logout()" title="Déconnexion" style="color: var(--color-danger);">
-          <lucide-icon [img]="icons.LogOut" size="20"></lucide-icon>
-        </button>
+        <div class="notif-wrap">
+          <button type="button" class="icon-btn" (click)="toggleNotif()" aria-label="Notifications" aria-haspopup="true"
+            [attr.aria-expanded]="notifOpen">
+            <lucide-icon [img]="icons.Bell" size="20"></lucide-icon>
+            @if (unread) {
+            <span class="notification-dot"></span>
+            }
+          </button>
 
-        <div class="user-profile">
-          <div class="avatar">H</div>
-          <div class="user-info">
-            <span class="name">Hassan A.</span>
-            <span class="role">Gérant</span>
+          @if (notifOpen) {
+          <div class="notif-panel" role="dialog" aria-label="Notifications">
+            <div class="notif-head">
+              <strong>Notifications</strong>
+              @if (unread) {
+              <span class="count">{{ unread }}</span>
+              }
+            </div>
+
+            @for (n of notifications; track $index) {
+            <div class="notif-item">
+              <span class="tone" [class]="'tone ' + n.tone"></span>
+              <div>
+                <strong>{{ n.title }}</strong>
+                <p>{{ n.detail }}</p>
+              </div>
+              <span class="time">{{ n.time }}</span>
+            </div>
+            } @empty {
+            <div class="notif-empty">
+              <span class="leaf">
+                <lucide-icon [img]="icons.Leaf" size="22"></lucide-icon>
+              </span>
+              <strong>Rien à signaler</strong>
+              <p>Les champs sont calmes. On vous prévient dès qu'un stock baisse.</p>
+            </div>
+            }
           </div>
+          }
         </div>
       </div>
     </header>
 
-    <!-- Main Content Area -->
-    <main class="main-content">
-      <router-outlet></router-outlet>
+    <main id="main" class="main-content" tabindex="-1">
+      <div class="content-inner">
+        <router-outlet></router-outlet>
+      </div>
     </main>
 
   </div>

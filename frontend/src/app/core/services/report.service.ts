@@ -17,11 +17,12 @@ export interface ReportRow {
 }
 
 export interface ReportFilter {
+  /** yyyy-MM-dd */
   startDate?: string;
+  /** yyyy-MM-dd */
   endDate?: string;
-  customerId?: number;
-  providerId?: number;
-  productId?: number;
+  /** Free text, matched on every text field by the backend (LIKE). */
+  search?: string;
 }
 
 @Injectable({
@@ -35,17 +36,17 @@ export class ReportService {
     let params = new HttpParams();
     if (filter.startDate) params = params.set('startDate', filter.startDate);
     if (filter.endDate) params = params.set('endDate', filter.endDate);
-    if (filter.customerId) params = params.set('customerId', filter.customerId);
-    if (filter.providerId) params = params.set('providerId', filter.providerId);
-    if (filter.productId) params = params.set('productId', filter.productId);
+    if (filter.search?.trim()) params = params.set('search', filter.search.trim());
 
     return this.http.get<ReportRow[]>(`${this.apiUrl}/data`, { params });
   }
 
+  /** Full ONSSA register (not affected by the on-screen filters). */
   downloadExcel(): Observable<Blob> {
     return this.http.get(`${this.apiUrl}/excel`, { responseType: 'blob' });
   }
 
+  /** Full ONSSA register (not affected by the on-screen filters). */
   downloadPdf(): Observable<Blob> {
     return this.http.get(`${this.apiUrl}/pdf`, { responseType: 'blob' });
   }
