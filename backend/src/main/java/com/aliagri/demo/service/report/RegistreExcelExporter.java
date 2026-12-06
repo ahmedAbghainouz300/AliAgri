@@ -1,37 +1,24 @@
 package com.aliagri.demo.service.report;
 
-import com.aliagri.demo.model.Purchase;
-import com.aliagri.demo.model.PurchaseItem;
-import com.aliagri.demo.model.Sale;
-import com.aliagri.demo.model.SaleItem;
-import com.aliagri.demo.repository.PurchaseRepository;
-import com.aliagri.demo.repository.SaleRepository;
-import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFCellStyle;
 import org.apache.poi.xssf.usermodel.XSSFColor;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.List;
 
-@Service("excelExporter")
-@RequiredArgsConstructor
+/**
+ * Renders the register as an Excel workbook (ONSSA layout, 8 lines per sheet).
+ */
+@Component
 public class RegistreExcelExporter implements RegistreExporter {
 
-    private final SaleRepository saleRepository;
-    private final PurchaseRepository purchaseRepository;
-
-    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy")
-            .withZone(ZoneId.systemDefault());
-    private static final DateTimeFormatter DATE_PARSER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private static final int COLS = 11;
     private static final int FIRST_DATA_ROW = 3;
@@ -40,98 +27,74 @@ public class RegistreExcelExporter implements RegistreExporter {
     private static final int[] SMALL_FONT_COLS = { 4, 9 };
 
     @Override
-    public ByteArrayInputStream generate() throws IOException {
-        List<Sale> sales = saleRepository.findAllWithDetails();
-        List<Purchase> purchases = purchaseRepository.findAllWithDetails();
+    public String format() {
+        return "xlsx";
+    }
 
-        Map<String, List<SaleItem>> ventesByDate = new LinkedHashMap<>();
-        for (Sale sale : sales) {
-            String dateStr = DATE_FORMATTER.format(sale.getSaleDate());
-            for (SaleItem item : sale.getItems()) {
-                ventesByDate.computeIfAbsent(dateStr, k -> new ArrayList<>()).add(item);
-            }
-        }
+    @Override
+    public String contentType() {
+        return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    }
 
-        Map<String, List<PurchaseItem>> achatsByDate = new LinkedHashMap<>();
-        for (Purchase purchase : purchases) {
-            String dateStr = DATE_FORMATTER.format(purchase.getPurchaseDate());
-            for (PurchaseItem item : purchase.getItems()) {
-                achatsByDate.computeIfAbsent(dateStr, k -> new ArrayList<>()).add(item);
-            }
-        }
-
-        Set<String> allDatesSet = new TreeSet<>(Comparator.comparing((String d) -> LocalDate.parse(d, DATE_PARSER)));
-        allDatesSet.addAll(ventesByDate.keySet());
-        allDatesSet.addAll(achatsByDate.keySet());
-        List<String> allDates = new ArrayList<>(allDatesSet);
-
+    @Override
+    public byte[] export(List<RegistreLine> lines) throws IOException {
         try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             Styles styles = createStyles(workbook);
 
             int sheetCount = 1;
-            Sheet currentSheet = workbook.createSheet("Registre_" + sheetCount);
-            createTableTemplate(currentSheet, styles);
+            Sheet sheet = workbook.createSheet("Registre_" + sheetCount);
+            createTableTemplate(sheet, styles);
 
             int dataRow = FIRST_DATA_ROW;
-            int sheetDataCount = 0;
+            int rowsOnSheet = 0;
 
-            for (String date : allDates) {
-                List<SaleItem> dayVentes = ventesByDate.getOrDefault(date, Collections.emptyList());
-                List<PurchaseItem> dayAchats = achatsByDate.getOrDefault(date, Collections.emptyList());
-
-                int numRows = Math.max(dayVentes.size(), dayAchats.size());
-
-                for (int i = 0; i < numRows; i++) {
-                    if (sheetDataCount >= MAX_ROWS_PER_SHEET) {
-                        sheetCount++;
-                        currentSheet = workbook.createSheet("Registre_" + sheetCount);
-                        createTableTemplate(currentSheet, styles);
-                        dataRow = FIRST_DATA_ROW;
-                        sheetDataCount = 0;
-                    }
-
-                    Row row = currentSheet.getRow(dataRow);
-
-                    // Sales
-                    if (i < dayVentes.size()) {
-                        SaleItem item = dayVentes.get(i);
-                        Sale sale = item.getSale();
-                        String unit = item.getUnitSnapshot() != null ? item.getUnitSnapshot() : "";
-                        setText(row, 0, sale.getCustomerCinSnapshot());
-                        setText(row, 1, sale.getCustomerNameSnapshot());
-                        setText(row, 2, item.getQuantity() + " " + unit);
-                        setText(row, 3, item.getLicenseNumberSnapshot());
-                        setText(row, 4, item.getProductNameSnapshot());
-                        setText(row, 5, DATE_FORMATTER.format(sale.getSaleDate()));
-                    }
-
-                    // Purchases
-                    if (i < dayAchats.size()) {
-                        PurchaseItem item = dayAchats.get(i);
-                        Purchase purchase = item.getPurchase();
-                        String unit = item.getUnitSnapshot() != null ? item.getUnitSnapshot() : "";
-                        setText(row, 6, purchase.getProviderNameSnapshot().toUpperCase());
-                        setText(row, 7, item.getQuantity() + " " + unit);
-                        setText(row, 8, item.getLicenseNumberSnapshot());
-                        setText(row, 9, item.getProductNameSnapshot());
-                        setText(row, 10, DATE_FORMATTER.format(purchase.getPurchaseDate()));
-                    }
-
-                    dataRow++;
-                    sheetDataCount++;
+            for (RegistreLine line : lines) {
+                if (rowsOnSheet >= MAX_ROWS_PER_SHEET) {
+                    sheetCount++;
+                    sheet = workbook.createSheet("Registre_" + sheetCount);
+                    createTableTemplate(sheet, styles);
+                    dataRow = FIRST_DATA_ROW;
+                    rowsOnSheet = 0;
                 }
+
+                Row row = sheet.getRow(dataRow);
+
+                RegistreLine.SaleEntry s = line.sale();
+                if (s != null) {
+                    setText(row, 0, s.buyerIdCard());
+                    setText(row, 1, s.buyerName());
+                    setText(row, 2, s.quantityLabel());
+                    setText(row, 3, s.licenseNumber());
+                    setText(row, 4, s.productName());
+                    setText(row, 5, s.date() == null ? "" : DATE.format(s.date()));
+                }
+
+                RegistreLine.PurchaseEntry p = line.purchase();
+                if (p != null) {
+                    setText(row, 6, p.sellerName());
+                    setText(row, 7, p.quantityLabel());
+                    setText(row, 8, p.licenseNumber());
+                    setText(row, 9, p.productName());
+                    setText(row, 10, p.date() == null ? "" : DATE.format(p.date()));
+                }
+
+                dataRow++;
+                rowsOnSheet++;
             }
 
             workbook.write(out);
-            return new ByteArrayInputStream(out.toByteArray());
+            return out.toByteArray();
         }
     }
 
-    // --- Excel-specific helpers ---
+    // ---------------------------------------------------------------------
+    // Excel helpers
+    // ---------------------------------------------------------------------
     private void setText(Row row, int col, Object value) {
         Cell cell = row.getCell(col);
-        if (cell == null)
+        if (cell == null) {
             cell = row.createCell(col);
+        }
         cell.setCellValue(value == null ? "" : value.toString());
     }
 
@@ -141,6 +104,7 @@ public class RegistreExcelExporter implements RegistreExporter {
 
     private Styles createStyles(Workbook workbook) {
         Styles s = new Styles();
+
         Font titleFont = workbook.createFont();
         titleFont.setBold(true);
         titleFont.setFontHeightInPoints((short) 12);
@@ -207,8 +171,9 @@ public class RegistreExcelExporter implements RegistreExporter {
         for (int c = firstCol; c <= lastCol; c++) {
             Cell cell = row.createCell(c);
             cell.setCellStyle(style);
-            if (c == firstCol && text != null)
+            if (c == firstCol && text != null) {
                 cell.setCellValue(text);
+            }
         }
         if (lastCol > firstCol) {
             sheet.addMergedRegion(new CellRangeAddress(row.getRowNum(), row.getRowNum(), firstCol, lastCol));
@@ -259,8 +224,7 @@ public class RegistreExcelExporter implements RegistreExporter {
         }
 
         for (int r = 11; r <= 13; r++) {
-            Row spacer = sheet.createRow(r);
-            spacer.setHeightInPoints(5);
+            sheet.createRow(r).setHeightInPoints(5);
         }
 
         Row visitRow = sheet.createRow(14);

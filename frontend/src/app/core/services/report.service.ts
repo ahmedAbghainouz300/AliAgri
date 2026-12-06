@@ -33,21 +33,33 @@ export class ReportService {
   private apiUrl = '/api/reports';
 
   getReportData(filter: ReportFilter): Observable<ReportRow[]> {
+    return this.http.get<ReportRow[]>(`${this.apiUrl}/data`, {
+      params: this.toParams(filter),
+    });
+  }
+
+  /** ONSSA register (Excel) — follows the same filters as the on-screen report. */
+  downloadExcel(filter: ReportFilter): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/export/xlsx`, {
+      params: this.toParams(filter),
+      responseType: 'blob',
+    });
+  }
+
+  /** ONSSA register (PDF) — follows the same filters as the on-screen report. */
+  downloadPdf(filter: ReportFilter): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/export/pdf`, {
+      params: this.toParams(filter),
+      responseType: 'blob',
+    });
+  }
+
+  private toParams(filter: ReportFilter): HttpParams {
     let params = new HttpParams();
     if (filter.startDate) params = params.set('startDate', filter.startDate);
     if (filter.endDate) params = params.set('endDate', filter.endDate);
-    if (filter.search?.trim()) params = params.set('search', filter.search.trim());
-
-    return this.http.get<ReportRow[]>(`${this.apiUrl}/data`, { params });
-  }
-
-  /** Full ONSSA register (not affected by the on-screen filters). */
-  downloadExcel(): Observable<Blob> {
-    return this.http.get(`${this.apiUrl}/excel`, { responseType: 'blob' });
-  }
-
-  /** Full ONSSA register (not affected by the on-screen filters). */
-  downloadPdf(): Observable<Blob> {
-    return this.http.get(`${this.apiUrl}/pdf`, { responseType: 'blob' });
+    if (filter.search?.trim())
+      params = params.set('search', filter.search.trim());
+    return params;
   }
 }

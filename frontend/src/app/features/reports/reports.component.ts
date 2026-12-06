@@ -7,6 +7,7 @@ import { CalendarModule } from 'primeng/calendar';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { Subject, catchError, debounceTime, of, switchMap } from 'rxjs';
+import { Observable } from 'rxjs/internal/Observable';
 import {
   ReportService,
   ReportRow,
@@ -240,12 +241,12 @@ export class ReportsComponent implements OnInit {
   }
 
   // =====================================================
-  // Downloads (the full ONSSA register)
+  // Downloads (the ONSSA register — follows the active filters)
   // =====================================================
   downloadExcel() {
     this.download(
       'excel',
-      this.reportService.downloadExcel(),
+      this.reportService.downloadExcel(this.buildFilter()),
       'xlsx',
       'Fichier Excel téléchargé.',
     );
@@ -254,7 +255,7 @@ export class ReportsComponent implements OnInit {
   downloadPdf() {
     this.download(
       'pdf',
-      this.reportService.downloadPdf(),
+      this.reportService.downloadPdf(this.buildFilter()),
       'pdf',
       'Fichier PDF téléchargé.',
     );
@@ -262,7 +263,7 @@ export class ReportsComponent implements OnInit {
 
   private download(
     kind: 'pdf' | 'excel',
-    request: ReturnType<ReportService['downloadPdf']>,
+    request: Observable<Blob>,
     extension: string,
     successMessage: string,
   ) {

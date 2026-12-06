@@ -1,3 +1,5 @@
+<p-toast position="bottom-right" [life]="4000"></p-toast>
+
 <!-- Page header -->
 <header class="page-head">
   <div>
@@ -203,7 +205,11 @@
     <h2>Registre des achats et ventes de pesticides</h2>
     <p>Exportez le registre officiel au format PDF, prêt à imprimer et à présenter lors d'une visite de l'ONSSA.</p>
   </div>
-  <button type="button" class="btn btn-light" (click)="exportRegister()">
+  <button type="button" class="btn btn-light" (click)="exportRegister()" [disabled]="isExportingRegister">
+    @if (isExportingRegister) {
+    <i class="pi pi-spin pi-spinner"></i> Génération…
+    } @else {
     <i class="pi pi-file-pdf"></i> Exporter le registre
+    }
   </button>
 </section>

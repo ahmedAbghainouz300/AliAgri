@@ -8,12 +8,12 @@
   </div>
   <div class="head-actions">
     <button type="button" class="btn btn-secondary" (click)="downloadPdf()" [disabled]="isDownloading !== null"
-      title="Registre ONSSA complet (non filtré)">
+      title="Registre ONSSA selon les filtres actifs">
       @if (isDownloading === 'pdf') { <i class="pi pi-spin pi-spinner"></i> Génération… }
       @else { <i class="pi pi-file-pdf"></i> Registre PDF }
     </button>
     <button type="button" class="btn btn-primary" (click)="downloadExcel()" [disabled]="isDownloading !== null"
-      title="Registre ONSSA complet (non filtré)">
+      title="Registre ONSSA selon les filtres actifs">
       @if (isDownloading === 'excel') { <i class="pi pi-spin pi-spinner"></i> Génération… }
       @else { <i class="pi pi-file-excel"></i> Registre Excel }
     </button>
