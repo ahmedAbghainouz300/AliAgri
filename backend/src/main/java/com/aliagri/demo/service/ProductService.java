@@ -9,8 +9,10 @@ import com.aliagri.demo.repository.CategoryRepository;
 import com.aliagri.demo.repository.ProductRepository;
 import com.aliagri.demo.repository.UnitRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -33,9 +35,9 @@ public class ProductService {
     @Transactional
     public ProductResponse create(ProductRequest request) {
         Unit unit = unitRepository.findById(request.unitId())
-                .orElseThrow(() -> new RuntimeException("Unit not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Unité introuvable."));
         Category category = categoryRepository.findById(request.categoryId())
-                .orElseThrow(() -> new RuntimeException("Category not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Catégorie introuvable."));
 
         Product product = new Product(request.name(), request.licenseNumber(), unit,
                 request.stockQuantity() == null ? java.math.BigDecimal.ZERO : request.stockQuantity(), category);
@@ -47,9 +49,9 @@ public class ProductService {
     public ProductResponse update(Long id, ProductRequest request) {
         Product product = requireProduct(id);
         Unit unit = unitRepository.findById(request.unitId())
-                .orElseThrow(() -> new RuntimeException("Unit not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Unité introuvable."));
         Category category = categoryRepository.findById(request.categoryId())
-                .orElseThrow(() -> new RuntimeException("Category not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Catégorie introuvable."));
 
         product.setName(request.name());
         product.setLicenseNumber(request.licenseNumber());
@@ -61,13 +63,13 @@ public class ProductService {
 
     public void delete(Long id) {
         Product product = requireProduct(id);
-        // Prevent hard delete if we want to keep history (Phase 1 requirement)
         product.setActive(false);
         productRepository.save(product);
     }
 
     private Product requireProduct(Long id) {
-        return productRepository.findById(id).orElseThrow(() -> new RuntimeException("Product not found"));
+        return productRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Produit introuvable."));
     }
 
     private ProductResponse mapToResponse(Product product) {

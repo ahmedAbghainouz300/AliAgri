@@ -12,7 +12,9 @@ import com.aliagri.demo.repository.ProductRepository;
 import com.aliagri.demo.repository.SaleRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -29,16 +31,19 @@ public class SaleService {
         @Transactional
         public SaleResponse createSale(SaleRequest request) {
                 Customer customer = customerRepository.findById(request.customerId())
-                                .orElseThrow(() -> new RuntimeException("Customer not found"));
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND, "Client introuvable."));
 
                 Sale sale = new Sale(customer);
 
                 for (SaleRequest.SaleItemRequest itemReq : request.items()) {
                         Product product = productRepository.findById(itemReq.productId())
-                                        .orElseThrow(() -> new RuntimeException("Product not found"));
+                                        .orElseThrow(() -> new ResponseStatusException(
+                                                        HttpStatus.NOT_FOUND, "Produit introuvable."));
 
                         if (!product.isActive()) {
-                                throw new RuntimeException("Product is archived and cannot be sold.");
+                                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                                                "Ce produit est archivé et ne peut pas être vendu.");
                         }
                         SaleItem saleItem = new SaleItem(product, itemReq.quantity(), itemReq.price());
                         sale.addItem(saleItem);
@@ -68,14 +73,16 @@ public class SaleService {
         @Transactional
         public SaleResponse getSaleById(Long id) {
                 Sale sale = saleRepository.findById(id)
-                                .orElseThrow(() -> new RuntimeException("Sale not found"));
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND, "Vente introuvable."));
                 return mapToResponse(sale);
         }
 
         @Transactional
         public void deleteSale(Long id) {
                 Sale sale = saleRepository.findById(id)
-                                .orElseThrow(() -> new RuntimeException("Sale not found"));
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND, "Vente introuvable."));
                 if (!sale.isCancelled()) {
                         stockService.restoreSale(sale);
                         sale.setCancelled(true);
@@ -83,7 +90,6 @@ public class SaleService {
                 }
         }
 
-        // --- The Mapper Method ---
         private SaleResponse mapToResponse(Sale sale) {
                 CustomerResponse customerResponse = new CustomerResponse(
                                 sale.getCustomer().getId(),
@@ -94,8 +100,8 @@ public class SaleService {
                 List<SaleResponse.SaleItemDto> itemDtos = sale.getItems().stream()
                                 .map(item -> new SaleResponse.SaleItemDto(
                                                 item.getId(),
-                                                item.getProductNameSnapshot(), // Use snapshot
-                                                item.getLicenseNumberSnapshot(), // Use snapshot
+                                                item.getProductNameSnapshot(),
+                                                item.getLicenseNumberSnapshot(),
                                                 item.getQuantity(),
                                                 item.getPrice()))
                                 .collect(Collectors.toList());

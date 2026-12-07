@@ -23,7 +23,8 @@ public class StockService {
     private final SaleItemAllocationRepository allocations;
     private final ProductRepository products;
 
-    public record LotPick(Long lotId, BigDecimal quantity) {}
+    public record LotPick(Long lotId, BigDecimal quantity) {
+    }
 
     @Transactional(propagation = Propagation.MANDATORY)
     public StockLot receive(PurchaseItem item) {
@@ -49,7 +50,7 @@ public class StockService {
         lots.findByPurchaseItemId(item.getId()).ifPresent(found -> {
             StockLot lot = lots.lockByIds(List.of(found.getId())).get(0);
             if (lot.getRemainingQuantity().compareTo(lot.getInitialQuantity()) != 0) {
-                throw conflict("Ce lot est deja entame par des ventes : l'achat ne peut plus etre annule.");
+                throw conflict("Ce lot est déjà entamé par des ventes : l'achat ne peut plus être annulé.");
             }
             lots.delete(lot);
             syncProductStock(lot.getProduct());
@@ -63,7 +64,8 @@ public class StockService {
 
     @Transactional(propagation = Propagation.MANDATORY)
     public void openingStock(Product product, BigDecimal quantity, BigDecimal unitCost) {
-        if (quantity == null || quantity.signum() <= 0) return;
+        if (quantity == null || quantity.signum() <= 0)
+            return;
 
         StockLot lot = new StockLot();
         lot.setProduct(product);
@@ -84,18 +86,20 @@ public class StockService {
 
         if (picks == null || picks.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Choisissez le lot d'ou sort \"" + product.getName() + "\".");
+                    "Choisissez le lot d'où sort \"" + product.getName() + "\".");
         }
 
         Map<Long, BigDecimal> perLot = new LinkedHashMap<>();
         for (LotPick pick : picks) {
-            if (pick.quantity() == null || pick.quantity().signum() <= 0) continue;
+            if (pick.quantity() == null || pick.quantity().signum() <= 0)
+                continue;
             perLot.merge(pick.lotId(), pick.quantity(), BigDecimal::add);
         }
         BigDecimal total = perLot.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
         if (total.compareTo(needed) != 0) {
-            throw conflict("Les quantites choisies par lot (" + total + ") doivent egaler la quantite vendue ("
-                    + needed + ") pour \"" + product.getName() + "\".");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Les quantités choisies par lot (" + total + ") doivent égaler la quantité vendue ("
+                            + needed + ") pour \"" + product.getName() + "\".");
         }
 
         Map<Long, StockLot> locked = new HashMap<>();
@@ -108,7 +112,7 @@ public class StockService {
             }
             if (lot.getRemainingQuantity().compareTo(qty) < 0) {
                 throw conflict("Stock insuffisant dans le lot du " + lot.getReceivedDate()
-                        + " (" + lot.getRemainingQuantity() + " disponible, " + qty + " demande).");
+                        + " (" + lot.getRemainingQuantity() + " disponible, " + qty + " demandé).");
             }
             lot.setRemainingQuantity(lot.getRemainingQuantity().subtract(qty));
 
@@ -126,10 +130,12 @@ public class StockService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void restoreSale(Sale sale) {
         List<Long> itemIds = sale.getItems().stream().map(SaleItem::getId).toList();
-        if (itemIds.isEmpty()) return;
+        if (itemIds.isEmpty())
+            return;
 
         List<SaleItemAllocation> used = allocations.findBySaleItemIdIn(itemIds);
-        if (used.isEmpty()) return;
+        if (used.isEmpty())
+            return;
 
         Map<Long, StockLot> locked = new HashMap<>();
         lots.lockByIds(used.stream().map(a -> a.getStockLot().getId()).toList())

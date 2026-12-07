@@ -1,7 +1,5 @@
-<!-- Toast Notifications -->
 <p-toast position="bottom-right" [life]="4000"></p-toast>
 
-<!-- Page header -->
 <header class="page-head">
   <div>
     <h1>Produits</h1>
@@ -17,7 +15,6 @@
   </div>
 </header>
 
-<!-- Summary (click a card to filter the table) -->
 <section class="summary-grid" aria-label="Résumé du stock">
   @for (s of summary; track s.key) {
   <button type="button" class="card summary-card" [class.active]="statusFilter === s.key"
@@ -31,9 +28,7 @@
   }
 </section>
 
-<!-- Table card -->
 <section class="management-card">
-
   <div class="toolbar">
     <label class="search-box">
       <i class="pi pi-search"></i>
@@ -158,7 +153,6 @@
   </div>
 </section>
 
-<!-- Add / edit dialog -->
 <p-dialog [header]="isEditing ? 'Modifier le produit' : 'Nouveau produit'" [(visible)]="displayModal" [modal]="true"
   [style]="{ width: '540px' }" [draggable]="false" [resizable]="false" styleClass="premium-dialog">
 
@@ -167,15 +161,15 @@
     <div class="form-group">
       <label for="p-name">Nom du produit</label>
       <input id="p-name" type="text" pInputText [(ngModel)]="newProduct.name" placeholder="Ex. Pesticide Alpha"
-        [class.invalid]="submitted && errors.name" autocomplete="off" />
-      @if (submitted && errors.name) { <small class="field-error">Le nom est obligatoire.</small> }
+        [class.invalid]="submitted && fieldError('name')" autocomplete="off" />
+      @if (fieldError('name')) { <small class="field-error">{{ fieldError('name') }}</small> }
     </div>
 
     <div class="form-group">
       <label for="p-license">Numéro de licence</label>
       <input id="p-license" type="text" pInputText [(ngModel)]="newProduct.licenseNumber" placeholder="Ex. LIC-1234"
-        [class.invalid]="(submitted && errors.license) || licenseDuplicate" autocomplete="off" />
-      @if (submitted && errors.license) { <small class="field-error">Le numéro de licence est obligatoire.</small> }
+        [class.invalid]="submitted && (fieldError('licenseNumber') || licenseDuplicate)" autocomplete="off" />
+      @if (fieldError('licenseNumber')) { <small class="field-error">{{ fieldError('licenseNumber') }}</small> }
       @else if (licenseDuplicate) { <small class="field-error">Ce numéro de licence est déjà utilisé.</small> }
     </div>
 
@@ -185,7 +179,7 @@
         <p-dropdown [options]="categories" [(ngModel)]="newProduct.categoryId" optionLabel="name" optionValue="id"
           placeholder="Choisir une catégorie" styleClass="aliagri-select" panelStyleClass="aliagri-select-panel"
           appendTo="body"></p-dropdown>
-        @if (submitted && errors.category) { <small class="field-error">Choisissez une catégorie.</small> }
+        @if (fieldError('categoryId')) { <small class="field-error">{{ fieldError('categoryId') }}</small> }
       </div>
 
       <div class="form-group">
@@ -193,15 +187,15 @@
         <p-dropdown [options]="units" [(ngModel)]="newProduct.unitId" optionLabel="name" optionValue="id"
           placeholder="Choisir une unité" styleClass="aliagri-select" panelStyleClass="aliagri-select-panel"
           appendTo="body"></p-dropdown>
-        @if (submitted && errors.unit) { <small class="field-error">Choisissez une unité.</small> }
+        @if (fieldError('unitId')) { <small class="field-error">{{ fieldError('unitId') }}</small> }
       </div>
     </div>
 
     <div class="form-group">
       <label for="p-stock">Quantité en stock</label>
       <input id="p-stock" type="number" min="0" step="any" pInputText [(ngModel)]="newProduct.stockQuantity"
-        [class.invalid]="submitted && errors.stock" />
-      @if (submitted && errors.stock) { <small class="field-error">Saisissez une quantité positive ou nulle.</small> }
+        [class.invalid]="submitted && fieldError('stockQuantity')" />
+      @if (fieldError('stockQuantity')) { <small class="field-error">{{ fieldError('stockQuantity') }}</small> }
     </div>
 
   </div>

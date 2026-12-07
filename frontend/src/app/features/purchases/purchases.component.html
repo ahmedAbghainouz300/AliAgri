@@ -148,8 +148,12 @@
       <p-dropdown inputId="provider" [options]="providers" [(ngModel)]="selectedProviderId" optionLabel="name"
         optionValue="id" placeholder="Sélectionner un fournisseur" styleClass="aliagri-select"
         panelStyleClass="aliagri-select-panel" appendTo="body" [filter]="true" filterBy="name"
-        filterPlaceholder="Rechercher un fournisseur..." [showClear]="true" emptyMessage="Aucun fournisseur trouvé">
+        filterPlaceholder="Rechercher un fournisseur..." [showClear]="true" emptyMessage="Aucun fournisseur trouvé"
+        [class.invalid]="submitted && fieldError('providerId')">
       </p-dropdown>
+      @if (fieldError('providerId')) {
+      <small class="field-error">{{ fieldError('providerId') }}</small>
+      }
     </div>
 
     <!-- Add Product Form -->

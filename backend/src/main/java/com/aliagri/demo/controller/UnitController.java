@@ -1,7 +1,9 @@
 package com.aliagri.demo.controller;
 
+import com.aliagri.demo.dto.unitdto.UnitRequest;
 import com.aliagri.demo.model.Unit;
 import com.aliagri.demo.service.UnitService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -22,13 +24,13 @@ public class UnitController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Unit create(@RequestBody Unit unit) {
-        return unitService.create(unit);
+    public Unit create(@Valid @RequestBody UnitRequest request) {
+        return unitService.create(request);
     }
 
     @PutMapping("/{id}")
-    public Unit update(@PathVariable Long id, @RequestBody Unit unit) {
-        return unitService.update(id, unit);
+    public Unit update(@PathVariable Long id, @Valid @RequestBody UnitRequest request) {
+        return unitService.update(id, request);
     }
 
     @DeleteMapping("/{id}")

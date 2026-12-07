@@ -1,2 +1,9 @@
 package com.aliagri.demo.dto.customerdto;
-public record CustomerRequest(String name, String idCardNumber, String address) {}
+
+import jakarta.validation.constraints.NotBlank;
+
+public record CustomerRequest(
+        @NotBlank(message = "Le nom du client est obligatoire.") String name,
+        String idCardNumber,
+        String address) {
+}

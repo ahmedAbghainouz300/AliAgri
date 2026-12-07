@@ -12,7 +12,9 @@ import com.aliagri.demo.repository.ProviderRepository;
 import com.aliagri.demo.repository.PurchaseRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -29,13 +31,15 @@ public class PurchaseService {
     @Transactional
     public PurchaseResponse createPurchase(PurchaseRequest request) {
         Provider provider = providerRepository.findById(request.providerId())
-                .orElseThrow(() -> new RuntimeException("Provider not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Fournisseur introuvable."));
 
         Purchase purchase = new Purchase(provider);
 
         for (PurchaseRequest.PurchaseItemRequest itemReq : request.items()) {
             Product product = productRepository.findById(itemReq.productId())
-                    .orElseThrow(() -> new RuntimeException("Product not found"));
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "Produit introuvable."));
 
             PurchaseItem purchaseItem = new PurchaseItem(product, itemReq.quantity(), itemReq.price());
             purchase.addItem(purchaseItem);
@@ -58,7 +62,8 @@ public class PurchaseService {
     @Transactional
     public void deletePurchase(Long id) {
         Purchase purchase = purchaseRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Purchase not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Achat introuvable."));
         for (PurchaseItem item : purchase.getItems()) {
             stockService.cancelReceive(item);
         }
@@ -70,8 +75,7 @@ public class PurchaseService {
                 purchase.getProvider().getId(),
                 purchase.getProvider().getName(),
                 purchase.getProvider().getPhone(),
-                purchase.getProvider().getCreatedAt()
-        );
+                purchase.getProvider().getCreatedAt());
 
         List<PurchaseResponse.PurchaseItemDto> itemDtos = purchase.getItems().stream()
                 .map(item -> new PurchaseResponse.PurchaseItemDto(
@@ -79,8 +83,7 @@ public class PurchaseService {
                         item.getProduct().getName(),
                         item.getProduct().getLicenseNumber(),
                         item.getQuantity(),
-                        item.getPrice()
-                ))
+                        item.getPrice()))
                 .collect(Collectors.toList());
 
         return new PurchaseResponse(
@@ -88,7 +91,6 @@ public class PurchaseService {
                 purchase.getPurchaseDate(),
                 purchase.getTotalAmount(),
                 providerDto,
-                itemDtos
-        );
+                itemDtos);
     }
 }

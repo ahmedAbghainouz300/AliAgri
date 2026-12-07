@@ -121,7 +121,10 @@
     <div class="form-group">
       <label for="c-name">Nom complet</label>
       <input id="c-name" type="text" pInputText [(ngModel)]="newCustomer.name" placeholder="Ex. Hassan Azhaf"
-        autocomplete="off" />
+        [class.invalid]="submitted && fieldError('name')" autocomplete="off" />
+      @if (fieldError('name')) {
+      <small class="field-error">{{ fieldError('name') }}</small>
+      }
     </div>
 
     <div class="form-group">

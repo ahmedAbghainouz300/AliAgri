@@ -1,11 +1,14 @@
 package com.aliagri.demo.service;
 
 import com.aliagri.demo.dto.customerdto.CustomerRequest;
-import com.aliagri.demo.dto.customerdto.CustomerResponse; // Updated import
+import com.aliagri.demo.dto.customerdto.CustomerResponse;
 import com.aliagri.demo.model.Customer;
 import com.aliagri.demo.repository.CustomerRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.util.List;
 
 @Service
@@ -22,13 +25,20 @@ public class CustomerService {
     }
 
     public CustomerResponse create(CustomerRequest request) {
-        Customer customer = new Customer(request.name(), request.idCardNumber(), request.address());
+        if (customerRepository.findAll().stream().anyMatch(c -> c.getName().equalsIgnoreCase(request.name().trim()))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Un client porte déjà ce nom.");
+        }
+        Customer customer = new Customer(request.name().trim(), request.idCardNumber(), request.address());
         return mapToResponse(customerRepository.save(customer));
     }
 
     public CustomerResponse update(Long id, CustomerRequest request) {
         Customer customer = requireCustomer(id);
-        customer.setName(request.name());
+        if (customerRepository.findAll().stream()
+                .anyMatch(c -> c.getName().equalsIgnoreCase(request.name().trim()) && !c.getId().equals(id))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Un client porte déjà ce nom.");
+        }
+        customer.setName(request.name().trim());
         customer.setIdCardNumber(request.idCardNumber());
         customer.setAddress(request.address());
         return mapToResponse(customerRepository.save(customer));
@@ -39,10 +49,12 @@ public class CustomerService {
     }
 
     private Customer requireCustomer(Long id) {
-        return customerRepository.findById(id).orElseThrow(() -> new RuntimeException("Customer not found"));
+        return customerRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Client introuvable."));
     }
 
     private CustomerResponse mapToResponse(Customer customer) {
-        return new CustomerResponse(customer.getId(), customer.getName(), customer.getIdCardNumber(), customer.getAddress());
+        return new CustomerResponse(customer.getId(), customer.getName(),
+                customer.getIdCardNumber(), customer.getAddress());
     }
 }

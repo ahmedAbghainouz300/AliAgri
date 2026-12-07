@@ -5,7 +5,7 @@
     <div class="hero-icon"><i class="pi pi-truck"></i></div>
     <div>
       <h1 class="hero-title">Fournisseurs</h1>
-      <p class="hero-subtitle">Gérez votre répertoire de partenaires et fournisseurs.</p>
+      <p class="hero-subtitle">Gérez votre répertoire de fournisseurs.</p>
     </div>
   </div>
 </header>
@@ -13,17 +13,17 @@
 <section class="management-card">
   <div class="card-header-premium">
     <div class="header-left">
-      <div class="header-icon"><i class="pi pi-building"></i></div>
+      <div class="header-icon"><i class="pi pi-briefcase"></i></div>
       <div>
         <h2 class="header-title">Liste des fournisseurs</h2>
-        <p class="header-subtitle">Tous les partenaires enregistrés dans votre système.</p>
+        <p class="header-subtitle">Tous les fournisseurs enregistrés dans votre système.</p>
       </div>
     </div>
     <div class="header-actions">
       <label class="search-box">
         <i class="pi pi-search"></i>
-        <input type="search" [(ngModel)]="searchText" (ngModelChange)="onSearch()"
-          placeholder="Rechercher un fournisseur" aria-label="Rechercher un fournisseur" />
+        <input type="search" [(ngModel)]="searchText" (ngModelChange)="onSearch()" placeholder="Rechercher par nom"
+          aria-label="Rechercher un fournisseur" />
       </label>
       <button type="button" class="btn btn-primary" (click)="showAddModal()">
         <i class="pi pi-plus"></i> Nouveau fournisseur
@@ -81,7 +81,7 @@
   </div>
 
   <div class="table-footer">
-    <div class="footer-left">
+    <div class="d-flex align-items-center gap-3">
       <span>
         @if (filteredProvidersList.length) {
         {{ rangeStart }}–{{ rangeEnd }} sur {{ filteredProvidersList.length }} fournisseurs
@@ -90,10 +90,10 @@
         }
       </span>
 
-      <div class="page-size-group">
-        <span class="text-muted">Lignes par page:</span>
+      <div style="display: flex; align-items: center; gap: 8px; margin-left: 16px;">
+        <span class="text-muted" style="font-size: 12px;">Lignes par page:</span>
         <p-dropdown [options]="pageSizeOptions" [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange($event)"
-          styleClass="aliagri-select page-size-dropdown" appendTo="body">
+          styleClass="aliagri-select" [style]="{ width: '80px', height: '34px' }" appendTo="body">
         </p-dropdown>
       </div>
     </div>
@@ -113,14 +113,18 @@
   </div>
 </section>
 
+<!-- Add / edit dialog -->
 <p-dialog [header]="isEditing ? 'Modifier le fournisseur' : 'Nouveau fournisseur'" [(visible)]="displayModal"
   [modal]="true" [style]="{ width: '500px' }" [draggable]="false" [resizable]="false" styleClass="premium-dialog">
 
   <div class="modal-form">
     <div class="form-group">
-      <label for="p-name">Nom de l'entreprise / Fournisseur</label>
-      <input id="p-name" type="text" pInputText [(ngModel)]="newProvider.name" placeholder="Ex. AgriSupply Co"
-        autocomplete="off" />
+      <label for="p-name">Nom du fournisseur</label>
+      <input id="p-name" type="text" pInputText [(ngModel)]="newProvider.name" placeholder="Ex. AgriSupply"
+        [class.invalid]="submitted && fieldError('name')" autocomplete="off" />
+      @if (fieldError('name')) {
+      <small class="field-error">{{ fieldError('name') }}</small>
+      }
     </div>
 
     <div class="form-group">

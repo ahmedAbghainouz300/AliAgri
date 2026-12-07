@@ -250,16 +250,17 @@
     <div class="form-group">
       <label for="category-name">Nom de la catégorie</label>
       <input id="category-name" type="text" pInputText [(ngModel)]="newCategory.name" placeholder="Ex. Pesticide"
-        [class.invalid]="categoryDuplicate" (keyup.enter)="saveCategory()" autocomplete="off" />
-      @if (categoryDuplicate) {
-      <small class="field-error">Une catégorie porte déjà ce nom.</small>
+        [class.invalid]="submittedCategory && fieldErrorCategory('name')" (keyup.enter)="saveCategory()"
+        autocomplete="off" />
+      @if (fieldErrorCategory('name')) {
+      <small class="field-error">{{ fieldErrorCategory('name') }}</small>
       }
     </div>
   </div>
   <ng-template pTemplate="footer">
     <div class="dialog-footer">
       <button type="button" class="btn btn-secondary" (click)="displayCategoryModal = false">Annuler</button>
-      <button type="button" class="btn btn-primary" [disabled]="!canSaveCategory" (click)="saveCategory()">
+      <button type="button" class="btn btn-primary" [disabled]="saving" (click)="saveCategory()">
         {{ saving ? 'Enregistrement…' : 'Enregistrer' }}
       </button>
     </div>
@@ -272,16 +273,16 @@
     <div class="form-group">
       <label for="unit-name">Nom de l'unité</label>
       <input id="unit-name" type="text" pInputText [(ngModel)]="newUnit.name" placeholder="Ex. kg"
-        [class.invalid]="unitDuplicate" (keyup.enter)="saveUnit()" autocomplete="off" />
-      @if (unitDuplicate) {
-      <small class="field-error">Une unité porte déjà ce nom.</small>
+        [class.invalid]="submittedUnit && fieldErrorUnit('name')" (keyup.enter)="saveUnit()" autocomplete="off" />
+      @if (fieldErrorUnit('name')) {
+      <small class="field-error">{{ fieldErrorUnit('name') }}</small>
       }
     </div>
   </div>
   <ng-template pTemplate="footer">
     <div class="dialog-footer">
       <button type="button" class="btn btn-secondary" (click)="displayUnitModal = false">Annuler</button>
-      <button type="button" class="btn btn-primary" [disabled]="!canSaveUnit" (click)="saveUnit()">
+      <button type="button" class="btn btn-primary" [disabled]="saving" (click)="saveUnit()">
         {{ saving ? 'Enregistrement…' : 'Enregistrer' }}
       </button>
     </div>

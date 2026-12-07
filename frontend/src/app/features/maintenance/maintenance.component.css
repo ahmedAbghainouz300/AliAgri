@@ -73,3 +73,19 @@
     font-size: 12px; 
   }
 }
+
+
+
+/* Dialog fields validation */
+.field-error {
+  display: block;
+  margin-top: 4px;
+  color: #D94848;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+input.invalid, input.invalid:focus {
+  border-color: #D94848;
+  box-shadow: 0 0 0 3px rgba(217, 72, 72, 0.1);
+}

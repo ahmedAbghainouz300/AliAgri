@@ -11,6 +11,7 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { CategoryService } from '../../core/services/category.service';
 import { UnitService } from '../../core/services/unit.service';
 import { Category, Unit } from '../../core/services/product.service';
+import { extractApiError } from '../../core/utils/api-error';
 
 type MaintenanceTab = 'categories' | 'units';
 
@@ -63,12 +64,20 @@ export class MaintenanceComponent implements OnInit {
   newCategory: Category = { id: 0, name: '' };
   editingCategoryId: number | null = null;
 
+  submittedCategory = false;
+  toastMessageCategory: string | null = null;
+  fieldErrorsCategory: Record<string, string> = {};
+
   // --- Units ---
   units: Unit[] = [];
   displayUnitModal = false;
   isEditingUnit = false;
   newUnit: Unit = { id: 0, name: '' };
   editingUnitId: number | null = null;
+
+  submittedUnit = false;
+  toastMessageUnit: string | null = null;
+  fieldErrorsUnit: Record<string, string> = {};
 
   ngOnInit() {
     this.loadData(true);
@@ -128,6 +137,7 @@ export class MaintenanceComponent implements OnInit {
     return CATEGORY_DESCRIPTIONS[cat.name.trim().toLowerCase()] ?? '';
   }
 
+  // --- Validation & Errors ---
   get categoryDuplicate(): boolean {
     const name = this.newCategory.name.trim().toLowerCase();
     return (
@@ -151,6 +161,24 @@ export class MaintenanceComponent implements OnInit {
     );
   }
 
+  fieldErrorCategory(name: string): string | null {
+    if (this.fieldErrorsCategory[name]) return this.fieldErrorsCategory[name];
+    if (this.submittedCategory && name === 'name') {
+      if (!this.newCategory.name.trim()) return 'Le nom est obligatoire.';
+      if (this.categoryDuplicate) return 'Une catégorie porte déjà ce nom.';
+    }
+    return null;
+  }
+
+  fieldErrorUnit(name: string): string | null {
+    if (this.fieldErrorsUnit[name]) return this.fieldErrorsUnit[name];
+    if (this.submittedUnit && name === 'name') {
+      if (!this.newUnit.name.trim()) return 'Le nom est obligatoire.';
+      if (this.unitDuplicate) return 'Une unité porte déjà ce nom.';
+    }
+    return null;
+  }
+
   get canSaveCategory(): boolean {
     return (
       !!this.newCategory.name.trim() && !this.categoryDuplicate && !this.saving
@@ -166,6 +194,9 @@ export class MaintenanceComponent implements OnInit {
     this.isEditingCategory = false;
     this.editingCategoryId = null;
     this.newCategory = { id: 0, name: '' };
+    this.submittedCategory = false;
+    this.toastMessageCategory = null;
+    this.fieldErrorsCategory = {};
     this.displayCategoryModal = true;
   }
 
@@ -173,11 +204,19 @@ export class MaintenanceComponent implements OnInit {
     this.isEditingCategory = true;
     this.editingCategoryId = cat.id;
     this.newCategory = { ...cat };
+    this.submittedCategory = false;
+    this.toastMessageCategory = null;
+    this.fieldErrorsCategory = {};
     this.displayCategoryModal = true;
   }
 
   saveCategory() {
+    this.submittedCategory = true;
+    this.toastMessageCategory = null;
+    this.fieldErrorsCategory = {};
+
     if (!this.canSaveCategory) return;
+
     const trimmedName = this.newCategory.name.trim();
     this.newCategory.name = trimmedName;
     this.saving = true;
@@ -202,14 +241,15 @@ export class MaintenanceComponent implements OnInit {
           detail: editing ? 'Catégorie modifiée.' : 'Catégorie créée.',
         });
       },
-      error: () => {
+      error: (err) => {
         this.saving = false;
+        const apiError = extractApiError(err);
+        this.toastMessageCategory = apiError.message;
+        this.fieldErrorsCategory = apiError.fields;
         this.messageService.add({
           severity: 'error',
           summary: 'Erreur',
-          detail: editing
-            ? 'La modification a échoué.'
-            : 'La création a échoué.',
+          detail: apiError.message,
         });
       },
     });
@@ -232,12 +272,12 @@ export class MaintenanceComponent implements OnInit {
               detail: 'Catégorie supprimée.',
             });
           },
-          error: () => {
+          error: (err) => {
+            const apiError = extractApiError(err);
             this.messageService.add({
               severity: 'error',
               summary: 'Erreur',
-              detail:
-                'Suppression impossible : cette catégorie est utilisée par un produit.',
+              detail: apiError.message,
             });
           },
         });
@@ -250,6 +290,9 @@ export class MaintenanceComponent implements OnInit {
     this.isEditingUnit = false;
     this.editingUnitId = null;
     this.newUnit = { id: 0, name: '' };
+    this.submittedUnit = false;
+    this.toastMessageUnit = null;
+    this.fieldErrorsUnit = {};
     this.displayUnitModal = true;
   }
 
@@ -257,11 +300,19 @@ export class MaintenanceComponent implements OnInit {
     this.isEditingUnit = true;
     this.editingUnitId = unit.id;
     this.newUnit = { ...unit };
+    this.submittedUnit = false;
+    this.toastMessageUnit = null;
+    this.fieldErrorsUnit = {};
     this.displayUnitModal = true;
   }
 
   saveUnit() {
+    this.submittedUnit = true;
+    this.toastMessageUnit = null;
+    this.fieldErrorsUnit = {};
+
     if (!this.canSaveUnit) return;
+
     const trimmedName = this.newUnit.name.trim();
     this.newUnit.name = trimmedName;
     this.saving = true;
@@ -283,14 +334,15 @@ export class MaintenanceComponent implements OnInit {
           detail: editing ? 'Unité modifiée.' : 'Unité créée.',
         });
       },
-      error: () => {
+      error: (err) => {
         this.saving = false;
+        const apiError = extractApiError(err);
+        this.toastMessageUnit = apiError.message;
+        this.fieldErrorsUnit = apiError.fields;
         this.messageService.add({
           severity: 'error',
           summary: 'Erreur',
-          detail: editing
-            ? 'La modification a échoué.'
-            : 'La création a échoué.',
+          detail: apiError.message,
         });
       },
     });
@@ -313,12 +365,12 @@ export class MaintenanceComponent implements OnInit {
               detail: 'Unité supprimée.',
             });
           },
-          error: () => {
+          error: (err) => {
+            const apiError = extractApiError(err);
             this.messageService.add({
               severity: 'error',
               summary: 'Erreur',
-              detail:
-                'Suppression impossible : cette unité est utilisée par un produit.',
+              detail: apiError.message,
             });
           },
         });

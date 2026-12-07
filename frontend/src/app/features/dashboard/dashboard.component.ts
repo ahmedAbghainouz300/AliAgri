@@ -3,8 +3,14 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
-import { finalize } from 'rxjs';
+import { finalize, forkJoin } from 'rxjs';
 import { ReportService } from '../../core/services/report.service';
+import { SaleService, SaleResponse } from '../../core/services/sale.service';
+import {
+  PurchaseService,
+  PurchaseResponse,
+} from '../../core/services/purchase.service';
+import { ProductService, Product } from '../../core/services/product.service';
 
 type PeriodKey = '7d' | '30d' | '12m';
 type Tone = 'green' | 'blue' | 'orange' | 'red';
@@ -82,57 +88,7 @@ interface Activity {
 
 const sum = (a: number[]) => a.reduce((t, v) => t + v, 0);
 const pct = (cur: number, prev: number) =>
-  prev === 0 ? 0 : ((cur - prev) / prev) * 100;
-
-/* ------------------------------------------------------------------
-   MOCK DATA — replace with your SaleService / PurchaseService /
-   ProductService calls when the dashboard endpoints are ready.
------------------------------------------------------------------- */
-const PERIODS: Record<PeriodKey, PeriodData> = {
-  '7d': {
-    labels: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
-    sales: [3200, 4100, 2800, 5200, 4600, 6100, 2000],
-    purchases: [1800, 0, 3500, 900, 2200, 0, 1200],
-    prevSales: 24900,
-    prevPurchases: 10400,
-    compare: 'vs 7 jours précédents',
-  },
-  '30d': {
-    labels: ['1 nov.', '6 nov.', '11 nov.', '16 nov.', '21 nov.', '26 nov.'],
-    sales: [14200, 18900, 16400, 21800, 19300, 24600],
-    purchases: [9000, 12400, 7800, 15200, 10100, 13900],
-    prevSales: 104000,
-    prevPurchases: 61000,
-    compare: 'vs 30 jours précédents',
-  },
-  '12m': {
-    labels: [
-      'déc.',
-      'janv.',
-      'févr.',
-      'mars',
-      'avr.',
-      'mai',
-      'juin',
-      'juil.',
-      'août',
-      'sept.',
-      'oct.',
-      'nov.',
-    ],
-    sales: [
-      62000, 48000, 51000, 57000, 72000, 88000, 95000, 91000, 84000, 98000,
-      104000, 115200,
-    ],
-    purchases: [
-      41000, 30000, 35000, 39000, 52000, 61000, 70000, 66000, 58000, 69000,
-      74000, 68400,
-    ],
-    prevSales: 812000,
-    prevPurchases: 590000,
-    compare: 'vs 12 mois précédents',
-  },
-};
+  prev === 0 ? (cur > 0 ? 100 : 0) : ((cur - prev) / prev) * 100;
 
 @Component({
   selector: 'app-dashboard',
@@ -144,11 +100,14 @@ const PERIODS: Record<PeriodKey, PeriodData> = {
 })
 export class DashboardComponent implements OnInit {
   private reportService = inject(ReportService);
+  private saleService = inject(SaleService);
+  private purchaseService = inject(PurchaseService);
+  private productService = inject(ProductService);
   private messageService = inject(MessageService);
 
   isExportingRegister = false;
+  loading = true;
 
-  /** Adjust to your real route paths. */
   readonly routes = {
     newSale: '/sales',
     newPurchase: '/purchases',
@@ -174,64 +133,46 @@ export class DashboardComponent implements OnInit {
   period: PeriodKey = '7d';
   hover: number | null = null;
 
+  // Raw data
+  private allSales: SaleResponse[] = [];
+  private allPurchases: PurchaseResponse[] = [];
+  private allProducts: Product[] = [];
+
+  // Computed view models
   kpis: Kpi[] = [];
   chart!: ChartModel;
   totals = { sales: '', purchases: '' };
-
-  readonly topProducts: TopProduct[] = this.buildTopProducts([
-    { name: 'Herbicide Max', category: 'Pesticide', revenue: 8400 },
-    { name: 'Engrais NPK', category: 'Fertilisant', revenue: 6100 },
-    { name: 'Pesticide Alpha', category: 'Pesticide', revenue: 4900 },
-    { name: 'Fongicide Z', category: 'Pesticide', revenue: 3300 },
-    { name: 'Pulvérisateur Pro', category: 'Outil', revenue: 2400 },
-  ]);
-
-  readonly alerts: StockAlert[] = [
-    this.alert('Herbicide Max', 'Pesticide', 4, 20, 'L'),
-    this.alert('Engrais NPK', 'Fertilisant', 12, 50, 'kg'),
-    this.alert('Pulvérisateur Pro', 'Outil', 1, 5, 'unité'),
-  ];
-
-  readonly activity: Activity[] = [
-    {
-      type: 'sale',
-      title: 'Vente à Client 19',
-      detail: 'Herbicide Max, 8 L',
-      amount: 1240,
-      when: 'Il y a 2 h',
-    },
-    {
-      type: 'purchase',
-      title: 'Achat chez Irrigation Plus',
-      detail: 'Fertilisant Bio, 38 kg',
-      amount: 3100,
-      when: 'Hier',
-    },
-    {
-      type: 'sale',
-      title: 'Vente à Client 13',
-      detail: 'Pompe à Dos, 3 unités',
-      amount: 2150,
-      when: 'Hier',
-    },
-    {
-      type: 'sale',
-      title: 'Vente à Client 07',
-      detail: 'Engrais Azoté, 5 kg',
-      amount: 640,
-      when: 'Il y a 2 j',
-    },
-    {
-      type: 'purchase',
-      title: 'Achat chez FertiMaroc',
-      detail: 'Engrais Liquide, 44 L',
-      amount: 1880,
-      when: 'Il y a 3 j',
-    },
-  ];
+  topProducts: TopProduct[] = [];
+  alerts: StockAlert[] = [];
+  activity: Activity[] = [];
 
   ngOnInit(): void {
-    this.rebuild();
+    this.loadData();
+  }
+
+  loadData() {
+    this.loading = true;
+    forkJoin({
+      sales: this.saleService.getSales(),
+      purchases: this.purchaseService.getPurchases(),
+      products: this.productService.getProducts(),
+    })
+      .pipe(finalize(() => (this.loading = false)))
+      .subscribe({
+        next: (data) => {
+          this.allSales = data.sales;
+          this.allPurchases = data.purchases;
+          this.allProducts = data.products;
+          this.rebuild();
+        },
+        error: () => {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Erreur',
+            detail: 'Impossible de charger les données du tableau de bord.',
+          });
+        },
+      });
   }
 
   setPeriod(key: PeriodKey): void {
@@ -241,7 +182,6 @@ export class DashboardComponent implements OnInit {
     this.rebuild();
   }
 
-  /** Downloads the ONSSA register PDF generated by the backend. */
   exportRegister(): void {
     this.isExportingRegister = true;
     this.reportService
@@ -301,14 +241,14 @@ export class DashboardComponent implements OnInit {
   /* ---------------------------------------------------------------- */
 
   private rebuild(): void {
-    const d = PERIODS[this.period];
-    const s = sum(d.sales);
-    const p = sum(d.purchases);
+    const periodData = this.calculatePeriodData();
+    const s = sum(periodData.sales);
+    const p = sum(periodData.purchases);
 
     this.totals = { sales: this.dh(s), purchases: this.dh(p) };
 
-    const ds = pct(s, d.prevSales);
-    const dp = pct(p, d.prevPurchases);
+    const ds = pct(s, periodData.prevSales);
+    const dp = pct(p, periodData.prevPurchases);
 
     this.kpis = [
       {
@@ -319,8 +259,8 @@ export class DashboardComponent implements OnInit {
         delta: this.fmtPct(ds),
         deltaClass: ds >= 0 ? 'good' : 'bad',
         deltaUp: ds >= 0,
-        hint: d.compare,
-        spark: this.spark(d.sales),
+        hint: periodData.compare,
+        spark: this.spark(periodData.sales),
       },
       {
         label: 'Achats',
@@ -330,18 +270,18 @@ export class DashboardComponent implements OnInit {
         delta: this.fmtPct(dp),
         deltaClass: 'neutral',
         deltaUp: dp >= 0,
-        hint: d.compare,
-        spark: this.spark(d.purchases),
+        hint: periodData.compare,
+        spark: this.spark(periodData.purchases),
       },
       {
         label: 'Produits en stock',
-        value: '148',
+        value: String(this.allProducts.length),
         icon: 'pi-box',
         tone: 'blue',
         delta: null,
         deltaClass: 'neutral',
         deltaUp: true,
-        hint: '5 nouveaux produits cette semaine',
+        hint: 'Total de produits enregistrés',
         spark: null,
       },
       {
@@ -357,7 +297,188 @@ export class DashboardComponent implements OnInit {
       },
     ];
 
-    this.chart = this.buildChart(d);
+    this.chart = this.buildChart(periodData);
+    this.buildAlertsAndProducts();
+    this.buildActivity();
+  }
+
+  private calculatePeriodData(): PeriodData {
+    const today = new Date();
+    const startDate = new Date();
+
+    if (this.period === '7d') startDate.setDate(today.getDate() - 7);
+    else if (this.period === '30d') startDate.setDate(today.getDate() - 30);
+    else startDate.setMonth(today.getMonth() - 12);
+
+    // Group by date label
+    const labels: string[] = [];
+    const salesMap = new Map<string, number>();
+    const purchasesMap = new Map<string, number>();
+
+    const fmt = new Intl.DateTimeFormat('fr-FR', {
+      day: 'numeric',
+      month: 'short',
+    });
+
+    // Initialize empty days/months for the chart so it doesn't look broken on empty days
+    if (this.period === '12m') {
+      for (let i = 11; i >= 0; i--) {
+        const d = new Date();
+        d.setMonth(d.getMonth() - i);
+        const label = new Intl.DateTimeFormat('fr-FR', {
+          month: 'short',
+        }).format(d);
+        labels.push(label);
+        salesMap.set(label, 0);
+        purchasesMap.set(label, 0);
+      }
+    } else {
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const label = fmt.format(d);
+        labels.push(label);
+        salesMap.set(label, 0);
+        purchasesMap.set(label, 0);
+      }
+    }
+
+    let prevSales = 0;
+    let prevPurchases = 0;
+
+    // Helper to add to map safely
+    const addToMap = (
+      map: Map<string, number>,
+      label: string,
+      amount: number,
+      isPrev: boolean,
+    ) => {
+      if (isPrev) return;
+      if (map.has(label)) map.set(label, map.get(label)! + amount);
+    };
+
+    // Fill Sales
+    this.allSales.forEach((s) => {
+      const d = new Date(s.saleDate);
+      if (d < startDate) {
+        prevSales += s.totalAmount;
+        return;
+      }
+      const label =
+        this.period === '12m'
+          ? new Intl.DateTimeFormat('fr-FR', { month: 'short' }).format(d)
+          : fmt.format(d);
+      addToMap(salesMap, label, s.totalAmount, false);
+    });
+
+    // Fill Purchases
+    this.allPurchases.forEach((p) => {
+      const d = new Date(p.purchaseDate);
+      if (d < startDate) {
+        prevPurchases += p.totalAmount;
+        return;
+      }
+      const label =
+        this.period === '12m'
+          ? new Intl.DateTimeFormat('fr-FR', { month: 'short' }).format(d)
+          : fmt.format(d);
+      addToMap(purchasesMap, label, p.totalAmount, false);
+    });
+
+    const compare =
+      this.period === '7d'
+        ? 'vs 7 jours précédents'
+        : this.period === '30d'
+          ? 'vs 30 jours précédents'
+          : 'vs 12 mois précédents';
+
+    return {
+      labels,
+      sales: Array.from(salesMap.values()),
+      purchases: Array.from(purchasesMap.values()),
+      prevSales,
+      prevPurchases,
+      compare,
+    };
+  }
+
+  private buildAlertsAndProducts() {
+    // 1. Low Stock Alerts (stock <= 10)
+    this.alerts = this.allProducts
+      .filter((p) => p.stockQuantity <= 10)
+      .map((p) => {
+        const level = Math.min(100, Math.round((p.stockQuantity / 10) * 100));
+        return {
+          name: p.name,
+          category: p.categoryName || 'Inconnue',
+          stock: p.stockQuantity,
+          threshold: 10,
+          unit: p.unitName || '',
+          level,
+          critical: level <= 25,
+        };
+      })
+      .slice(0, 4); // show top 4
+
+    // 2. Top Products (based on all sales)
+    const productRevenues = new Map<
+      string,
+      { category: string; revenue: number }
+    >();
+    this.allSales.forEach((sale) => {
+      sale.items.forEach((item) => {
+        const current = productRevenues.get(item.productName) || {
+          category: 'Inconnue',
+          revenue: 0,
+        };
+        productRevenues.set(item.productName, {
+          category: current.category,
+          revenue: current.revenue + item.price * item.quantity,
+        });
+      });
+    });
+
+    const sortedTop = Array.from(productRevenues.entries())
+      .sort((a, b) => b[1].revenue - a[1].revenue)
+      .slice(0, 5);
+
+    const maxRevenue = sortedTop.length > 0 ? sortedTop[0][1].revenue : 1;
+
+    this.topProducts = sortedTop.map(([name, data]) => ({
+      name,
+      category: data.category,
+      revenue: data.revenue,
+      share: Math.round((data.revenue / maxRevenue) * 100),
+    }));
+  }
+
+  private buildActivity() {
+    const acts: Activity[] = [];
+
+    this.allSales.slice(0, 3).forEach((s) => {
+      acts.push({
+        type: 'sale',
+        title: `Vente à ${s.customer.name}`,
+        detail: `${s.items.length} article(s)`,
+        amount: s.totalAmount,
+        when: new Date(s.saleDate).toLocaleDateString('fr-FR'),
+      });
+    });
+
+    this.allPurchases.slice(0, 3).forEach((p) => {
+      acts.push({
+        type: 'purchase',
+        title: `Achat chez ${p.provider.name}`,
+        detail: `${p.items.length} article(s)`,
+        amount: p.totalAmount,
+        when: new Date(p.purchaseDate).toLocaleDateString('fr-FR'),
+      });
+    });
+
+    // Sort by date descending
+    this.activity = acts
+      .sort((a, b) => new Date(b.when).getTime() - new Date(a.when).getTime())
+      .slice(0, 5);
   }
 
   private buildChart(d: PeriodData): ChartModel {
@@ -368,7 +489,7 @@ export class DashboardComponent implements OnInit {
       top = 16,
       bottom = 30;
     const n = d.labels.length;
-    const max = this.niceMax(Math.max(...d.sales, ...d.purchases));
+    const max = this.niceMax(Math.max(...d.sales, ...d.purchases, 1));
     const base = h - bottom;
     const step = n > 1 ? (w - left - right) / (n - 1) : 0;
 
@@ -408,7 +529,6 @@ export class DashboardComponent implements OnInit {
     };
   }
 
-  /** Catmull-Rom spline converted to cubic Béziers, clamped above the baseline. */
   private smooth(pts: { x: number; y: number }[], base: number): string {
     if (pts.length < 2) return '';
     const cl = (v: number) => Math.min(base, v);
@@ -458,35 +578,6 @@ export class DashboardComponent implements OnInit {
 
   private fmtPct(v: number): string {
     return `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1).replace('.', ',')} %`;
-  }
-
-  private buildTopProducts(
-    items: { name: string; category: string; revenue: number }[],
-  ): TopProduct[] {
-    const max = Math.max(...items.map((i) => i.revenue));
-    return items.map((i) => ({
-      ...i,
-      share: Math.round((i.revenue / max) * 100),
-    }));
-  }
-
-  private alert(
-    name: string,
-    category: string,
-    stock: number,
-    threshold: number,
-    unit: string,
-  ): StockAlert {
-    const level = Math.min(100, Math.round((stock / threshold) * 100));
-    return {
-      name,
-      category,
-      stock,
-      threshold,
-      unit,
-      level,
-      critical: level <= 25,
-    };
   }
 
   private capitalize(s: string): string {

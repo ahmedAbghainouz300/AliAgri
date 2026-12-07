@@ -22,6 +22,7 @@ import {
 } from '../../core/services/product.service';
 import { CategoryService } from '../../core/services/category.service';
 import { UnitService } from '../../core/services/unit.service';
+import { extractApiError } from '../../core/utils/api-error';
 
 type StatusFilter = 'all' | StockStatus;
 type SortKey = 'name' | 'stock';
@@ -77,14 +78,12 @@ export class ProductsComponent implements OnInit {
 
   readonly pageSize = 10;
 
-  // --- Data ---
   products: Product[] = [];
   categories: Category[] = [];
   units: Unit[] = [];
   loading = true;
   loadError = false;
 
-  // --- Filters / sorting / paging ---
   searchText = '';
   statusFilter: StatusFilter = 'all';
   categoryFilter: number | null = null;
@@ -92,7 +91,6 @@ export class ProductsComponent implements OnInit {
   sortDir: 'asc' | 'desc' = 'asc';
   page = 1;
 
-  // --- Derived view (rebuilt by refresh()) ---
   summary: SummaryCard[] = [];
   filtered: Product[] = [];
   paged: Product[] = [];
@@ -101,7 +99,6 @@ export class ProductsComponent implements OnInit {
   rangeStart = 0;
   rangeEnd = 0;
 
-  // --- Dialog ---
   displayModal = false;
   isEditing = false;
   editingId: number | null = null;
@@ -109,14 +106,15 @@ export class ProductsComponent implements OnInit {
   submitted = false;
   saving = false;
 
+  /** Backend-provided errors for the dialog, cleared on each submit. */
+  toastMessage: string | null = null;
+  fieldErrors: Record<string, string> = {};
+
   ngOnInit() {
     this.loadProducts(true);
     this.loadDropdowns();
   }
 
-  // =====================================================
-  // Loading
-  // =====================================================
   loadProducts(showSkeleton = false) {
     if (showSkeleton) {
       this.loading = true;
@@ -162,9 +160,6 @@ export class ProductsComponent implements OnInit {
     });
   }
 
-  // =====================================================
-  // Filters, sorting, paging
-  // =====================================================
   onSearch(value: string) {
     this.searchText = value;
     this.page = 1;
@@ -221,7 +216,6 @@ export class ProductsComponent implements OnInit {
   }
 
   private refresh() {
-    // Summary cards always describe the whole catalogue
     const count = (s: StockStatus) =>
       this.products.filter((p) => getStockStatus(p.stockQuantity) === s).length;
 
@@ -287,15 +281,11 @@ export class ProductsComponent implements OnInit {
     this.rangeStart = this.filtered.length ? start + 1 : 0;
     this.rangeEnd = start + this.paged.length;
 
-    // Window of up to 5 page buttons around the current page
     const first = Math.max(1, Math.min(this.page - 2, this.totalPages - 4));
     const last = Math.min(this.totalPages, first + 4);
     this.pages = Array.from({ length: last - first + 1 }, (_, i) => first + i);
   }
 
-  // =====================================================
-  // Lookups
-  // =====================================================
   categoryName(id: number | null | undefined): string {
     return this.categories.find((c) => c.id === id)?.name ?? '';
   }
@@ -306,14 +296,13 @@ export class ProductsComponent implements OnInit {
     );
   }
 
-  // =====================================================
-  // Create / edit
-  // =====================================================
   showAddModal() {
     this.isEditing = false;
     this.editingId = null;
     this.newProduct = { ...EMPTY_FORM };
     this.submitted = false;
+    this.toastMessage = null;
+    this.fieldErrors = {};
     this.displayModal = true;
   }
 
@@ -328,6 +317,8 @@ export class ProductsComponent implements OnInit {
       stockQuantity: product.stockQuantity,
     };
     this.submitted = false;
+    this.toastMessage = null;
+    this.fieldErrors = {};
     this.displayModal = true;
   }
 
@@ -343,14 +334,15 @@ export class ProductsComponent implements OnInit {
     );
   }
 
+  // Local validation (fast feedback, before the network)
   get errors() {
     const f = this.newProduct;
     return {
       name: !f.name.trim(),
-      license: !f.licenseNumber.trim(),
-      category: f.categoryId === null || f.categoryId === undefined,
-      unit: f.unitId === null || f.unitId === undefined,
-      stock:
+      licenseNumber: !f.licenseNumber.trim(),
+      categoryId: f.categoryId === null || f.categoryId === undefined,
+      unitId: f.unitId === null || f.unitId === undefined,
+      stockQuantity:
         f.stockQuantity === null ||
         f.stockQuantity === undefined ||
         f.stockQuantity < 0,
@@ -360,17 +352,34 @@ export class ProductsComponent implements OnInit {
   get hasErrors(): boolean {
     const e = this.errors;
     return (
-      e.name ||
-      e.license ||
-      e.category ||
-      e.unit ||
-      e.stock ||
-      this.licenseDuplicate
+      e.name || e.licenseNumber || e.categoryId || e.unitId || e.stockQuantity || this.licenseDuplicate
     );
+  }
+
+  /** Backend message wins if present, otherwise fall back to the local check */
+  fieldError(name: string): string | null {
+    // 1. Backend error
+    if (this.fieldErrors[name]) {
+      return this.fieldErrors[name];
+    }
+
+    // 2. Frontend fallback (only if submitted)
+    if (this.submitted) {
+      if (name === 'name' && this.errors.name) return 'Le nom du produit est obligatoire.';
+      if (name === 'licenseNumber' && this.errors.licenseNumber) return 'Le numéro de licence est obligatoire.';
+      if (name === 'categoryId' && this.errors.categoryId) return 'Choisissez une catégorie.';
+      if (name === 'unitId' && this.errors.unitId) return 'Choisissez une unité.';
+      if (name === 'stockQuantity' && this.errors.stockQuantity) return 'Saisissez une quantité positive ou nulle.';
+    }
+
+    return null;
   }
 
   saveProduct() {
     this.submitted = true;
+    this.toastMessage = null;
+    this.fieldErrors = {};
+
     if (this.hasErrors || this.saving) return;
 
     const f = this.newProduct;
@@ -399,22 +408,20 @@ export class ProductsComponent implements OnInit {
           detail: editing ? 'Produit modifié.' : 'Produit créé.',
         });
       },
-      error: () => {
+      error: (err) => {
         this.saving = false;
+        const apiError = extractApiError(err);
+        this.toastMessage = apiError.message;
+        this.fieldErrors = apiError.fields;
         this.messageService.add({
           severity: 'error',
           summary: 'Erreur',
-          detail: editing
-            ? 'La modification a échoué.'
-            : 'La création a échoué.',
+          detail: apiError.message,
         });
       },
     });
   }
 
-  // =====================================================
-  // Delete
-  // =====================================================
   confirmDelete(product: Product) {
     this.confirmationService.confirm({
       message: `Supprimer le produit « ${product.name} » ? Cette action est définitive.`,
@@ -433,12 +440,12 @@ export class ProductsComponent implements OnInit {
               detail: 'Produit supprimé.',
             });
           },
-          error: () => {
+          error: (err) => {
+            const apiError = extractApiError(err);
             this.messageService.add({
               severity: 'error',
               summary: 'Erreur',
-              detail:
-                'Suppression impossible : ce produit est utilisé dans une vente ou un achat.',
+              detail: apiError.message,
             });
           },
         });
@@ -446,9 +453,6 @@ export class ProductsComponent implements OnInit {
     });
   }
 
-  // =====================================================
-  // Export (CSV, opens directly in Excel)
-  // =====================================================
   exportCsv() {
     if (!this.filtered.length) return;
 
@@ -465,7 +469,6 @@ export class ProductsComponent implements OnInit {
       ]),
     ];
 
-    // BOM + semicolon so French Excel opens accents and columns correctly
     const csv = '\uFEFF' + rows.map((r) => r.map(esc).join(';')).join('\r\n');
     const url = URL.createObjectURL(
       new Blob([csv], { type: 'text/csv;charset=utf-8' }),

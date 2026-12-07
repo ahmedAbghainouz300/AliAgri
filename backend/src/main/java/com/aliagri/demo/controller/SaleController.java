@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/sales")
@@ -20,7 +21,7 @@ public class SaleController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public SaleResponse createSale(@RequestBody SaleRequest request) {
+    public SaleResponse createSale(@Valid @RequestBody SaleRequest request) {
         return saleService.createSale(request);
     }
 

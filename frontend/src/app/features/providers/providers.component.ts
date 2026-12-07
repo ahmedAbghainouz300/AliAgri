@@ -1,18 +1,19 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ProviderRowComponent } from './components/provider-row/provider-row.component';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToastModule } from 'primeng/toast';
-import { DropdownModule } from 'primeng/dropdown';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import {
   ProviderService,
   Provider,
 } from '../../core/services/provider.service';
+import { extractApiError } from '../../core/utils/api-error';
+import { ProviderRowComponent } from './components/provider-row/provider-row.component';
+import { DropdownModule } from 'primeng/dropdown';
 
 @Component({
   selector: 'app-providers',
@@ -20,12 +21,12 @@ import {
   imports: [
     CommonModule,
     FormsModule,
-    ProviderRowComponent,
     ButtonModule,
     DialogModule,
     InputTextModule,
     ConfirmDialogModule,
     ToastModule,
+    ProviderRowComponent,
     DropdownModule,
   ],
   providers: [ConfirmationService, MessageService],
@@ -37,15 +38,19 @@ export class ProvidersComponent implements OnInit {
   private confirmationService = inject(ConfirmationService);
   private messageService = inject(MessageService);
 
-  searchText: string = '';
+  searchText = '';
   providers: Provider[] = [];
   loading = true;
   saving = false;
 
-  displayModal: boolean = false;
-  isEditing: boolean = false;
-  newProvider: Provider = { name: '', phone: '' };
+  displayModal = false;
+  isEditing = false;
   editingId: number | null = null;
+  newProvider: Provider = { name: '', phone: '' };
+
+  submitted = false;
+  toastMessage: string | null = null;
+  fieldErrors: Record<string, string> = {};
 
   // --- Pagination State ---
   page = 1;
@@ -71,8 +76,7 @@ export class ProvidersComponent implements OnInit {
         this.page = 1;
         this.refreshPagination();
       },
-      error: (err) => {
-        console.error('Error fetching providers:', err);
+      error: () => {
         this.loading = false;
         this.messageService.add({
           severity: 'error',
@@ -88,31 +92,32 @@ export class ProvidersComponent implements OnInit {
     this.refreshPagination();
   }
 
-  get filteredProviders() {
-    if (!this.searchText) return this.providers;
-    const q = this.searchText.toLowerCase();
-    return this.providers.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) || (p.phone && p.phone.includes(q)),
-    );
-  }
-
   private refreshPagination() {
-    this.filteredProvidersList = this.filteredProviders;
+    const q = this.searchText.trim().toLowerCase();
+
+    // 1. Filter the full list
+    this.filteredProvidersList = this.providers.filter(
+      (p) => !q || p.name.toLowerCase().includes(q),
+    );
+
+    // 2. Recalculate pages
     this.totalPages = Math.max(
       1,
       Math.ceil(this.filteredProvidersList.length / this.pageSize),
     );
     this.page = Math.min(this.page, this.totalPages);
 
+    // 3. Slice the current page
     const start = (this.page - 1) * this.pageSize;
     this.pagedProviders = this.filteredProvidersList.slice(
       start,
       start + this.pageSize,
     );
+
     this.rangeStart = this.filteredProvidersList.length ? start + 1 : 0;
     this.rangeEnd = start + this.pagedProviders.length;
 
+    // 4. Update page numbers
     const first = Math.max(1, Math.min(this.page - 2, this.totalPages - 4));
     const last = Math.min(this.totalPages, first + 4);
     this.pages = Array.from({ length: last - first + 1 }, (_, i) => first + i);
@@ -133,6 +138,9 @@ export class ProvidersComponent implements OnInit {
     this.isEditing = false;
     this.editingId = null;
     this.newProvider = { name: '', phone: '' };
+    this.submitted = false;
+    this.toastMessage = null;
+    this.fieldErrors = {};
     this.displayModal = true;
   }
 
@@ -140,70 +148,85 @@ export class ProvidersComponent implements OnInit {
     this.isEditing = true;
     this.editingId = provider.id!;
     this.newProvider = { ...provider };
+    this.submitted = false;
+    this.toastMessage = null;
+    this.fieldErrors = {};
     this.displayModal = true;
   }
 
+  // --- Validation ---
+  get providerDuplicate(): boolean {
+    const name = this.newProvider.name.trim().toLowerCase();
+    return (
+      !!name &&
+      this.providers.some(
+        (p) => p.name.trim().toLowerCase() === name && p.id !== this.editingId,
+      )
+    );
+  }
+
+  get errors() {
+    return {
+      name: !this.newProvider.name.trim() || this.providerDuplicate,
+    };
+  }
+
+  get hasErrors(): boolean {
+    return this.errors.name;
+  }
+
+  fieldError(name: string): string | null {
+    if (this.fieldErrors[name]) return this.fieldErrors[name];
+    if (this.submitted && name === 'name') {
+      if (!this.newProvider.name.trim())
+        return 'Le nom du fournisseur est obligatoire.';
+      if (this.providerDuplicate) return 'Un fournisseur porte déjà ce nom.';
+    }
+    return null;
+  }
+
   saveProvider() {
-    if (this.saving) return;
+    this.submitted = true;
+    this.toastMessage = null;
+    this.fieldErrors = {};
+
+    if (this.hasErrors || this.saving) return;
     this.saving = true;
 
-    if (this.isEditing && this.editingId) {
-      this.providerService
-        .updateProvider(this.editingId, this.newProvider)
-        .subscribe({
-          next: (updated) => {
-            this.saving = false;
-            const index = this.providers.findIndex(
-              (p) => p.id === this.editingId,
-            );
-            if (index !== -1) this.providers[index] = updated;
-            this.displayModal = false;
-            this.refreshPagination();
-            this.messageService.add({
-              severity: 'success',
-              summary: 'Succès',
-              detail: 'Fournisseur modifié.',
-            });
-          },
-          error: () => {
-            this.saving = false;
-            this.messageService.add({
-              severity: 'error',
-              summary: 'Erreur',
-              detail: 'La modification a échoué.',
-            });
-          },
+    const req =
+      this.isEditing && this.editingId
+        ? this.providerService.updateProvider(this.editingId, this.newProvider)
+        : this.providerService.createProvider(this.newProvider);
+
+    req.subscribe({
+      next: () => {
+        this.saving = false;
+        this.displayModal = false;
+        this.loadProviders();
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Succès',
+          detail: this.isEditing ? 'Fournisseur modifié.' : 'Fournisseur créé.',
         });
-    } else {
-      this.providerService.createProvider(this.newProvider).subscribe({
-        next: (saved) => {
-          this.saving = false;
-          this.providers.push(saved);
-          this.displayModal = false;
-          this.page = 1;
-          this.refreshPagination();
-          this.messageService.add({
-            severity: 'success',
-            summary: 'Succès',
-            detail: 'Fournisseur créé.',
-          });
-        },
-        error: () => {
-          this.saving = false;
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Erreur',
-            detail: 'La création a échoué.',
-          });
-        },
-      });
-    }
+      },
+      error: (err) => {
+        this.saving = false;
+        const apiError = extractApiError(err);
+        this.toastMessage = apiError.message;
+        this.fieldErrors = apiError.fields;
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Erreur',
+          detail: apiError.message,
+        });
+      },
+    });
   }
 
   confirmDelete(provider: Provider) {
     this.confirmationService.confirm({
-      message: `Supprimer le fournisseur « ${provider.name} » ? Cette action est définitive.`,
-      header: 'Supprimer le fournisseur',
+      message: `Supprimer le fournisseur « ${provider.name} » ?`,
+      header: 'Supprimer',
       icon: 'pi pi-exclamation-triangle',
       acceptLabel: 'Supprimer',
       rejectLabel: 'Annuler',
@@ -218,12 +241,12 @@ export class ProvidersComponent implements OnInit {
               detail: 'Fournisseur supprimé.',
             });
           },
-          error: () => {
+          error: (err) => {
+            const apiError = extractApiError(err);
             this.messageService.add({
               severity: 'error',
               summary: 'Erreur',
-              detail:
-                'Suppression impossible : ce fournisseur est utilisé dans un achat.',
+              detail: apiError.message,
             });
           },
         });

@@ -6,6 +6,7 @@ import com.aliagri.demo.service.PurchaseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -23,7 +24,7 @@ public class PurchaseController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public PurchaseResponse create(@RequestBody PurchaseRequest request) {
+    public PurchaseResponse create(@Valid @RequestBody PurchaseRequest request) {
         return purchaseService.createPurchase(request);
     }
 

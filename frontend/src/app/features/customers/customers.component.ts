@@ -13,6 +13,7 @@ import {
   Customer,
 } from '../../core/services/customer.service';
 import { DropdownModule } from 'primeng/dropdown';
+import { extractApiError } from '../../core/utils/api-error';
 
 @Component({
   selector: 'app-customers',
@@ -47,6 +48,10 @@ export class CustomersComponent implements OnInit {
   newCustomer: Customer = { name: '', idCardNumber: '', address: '' };
   editingId: number | null = null;
 
+  submitted = false;
+  toastMessage: string | null = null;
+  fieldErrors: Record<string, string> = {};
+
   // --- Pagination State ---
   page = 1;
   pageSize = 25;
@@ -71,8 +76,7 @@ export class CustomersComponent implements OnInit {
         this.page = 1;
         this.refreshPagination();
       },
-      error: (err) => {
-        console.error('Error fetching customers:', err);
+      error: () => {
         this.loading = false;
         this.messageService.add({
           severity: 'error',
@@ -88,24 +92,25 @@ export class CustomersComponent implements OnInit {
     this.refreshPagination();
   }
 
-  get filteredCustomers() {
-    if (!this.searchText) return this.customers;
-    const q = this.searchText.toLowerCase();
-    return this.customers.filter(
-      (c) =>
-        c.name.toLowerCase().includes(q) ||
-        c.idCardNumber.toLowerCase().includes(q),
-    );
-  }
-
   private refreshPagination() {
-    this.filteredCustomersList = this.filteredCustomers;
+    const q = this.searchText.trim().toLowerCase();
+
+    // 1. Filter the full list
+    this.filteredCustomersList = this.customers.filter(
+      (c) =>
+        !q ||
+        c.name.toLowerCase().includes(q) ||
+        (c.idCardNumber && c.idCardNumber.toLowerCase().includes(q)),
+    );
+
+    // 2. Recalculate pages
     this.totalPages = Math.max(
       1,
       Math.ceil(this.filteredCustomersList.length / this.pageSize),
     );
     this.page = Math.min(this.page, this.totalPages);
 
+    // 3. Slice the current page
     const start = (this.page - 1) * this.pageSize;
     this.pagedCustomers = this.filteredCustomersList.slice(
       start,
@@ -114,6 +119,7 @@ export class CustomersComponent implements OnInit {
     this.rangeStart = this.filteredCustomersList.length ? start + 1 : 0;
     this.rangeEnd = start + this.pagedCustomers.length;
 
+    // 4. Update page numbers
     const first = Math.max(1, Math.min(this.page - 2, this.totalPages - 4));
     const last = Math.min(this.totalPages, first + 4);
     this.pages = Array.from({ length: last - first + 1 }, (_, i) => first + i);
@@ -134,6 +140,9 @@ export class CustomersComponent implements OnInit {
     this.isEditing = false;
     this.editingId = null;
     this.newCustomer = { name: '', idCardNumber: '', address: '' };
+    this.submitted = false;
+    this.toastMessage = null;
+    this.fieldErrors = {};
     this.displayModal = true;
   }
 
@@ -141,11 +150,49 @@ export class CustomersComponent implements OnInit {
     this.isEditing = true;
     this.editingId = customer.id!;
     this.newCustomer = { ...customer };
+    this.submitted = false;
+    this.toastMessage = null;
+    this.fieldErrors = {};
     this.displayModal = true;
   }
 
+  // --- Validation Logic ---
+  get customerDuplicate(): boolean {
+    const name = this.newCustomer.name.trim().toLowerCase();
+    return (
+      !!name &&
+      this.customers.some(
+        (c) => c.name.trim().toLowerCase() === name && c.id !== this.editingId,
+      )
+    );
+  }
+
+  get errors() {
+    return {
+      name: !this.newCustomer.name.trim() || this.customerDuplicate,
+    };
+  }
+
+  get hasErrors(): boolean {
+    return this.errors.name;
+  }
+
+  fieldError(name: string): string | null {
+    if (this.fieldErrors[name]) return this.fieldErrors[name];
+    if (this.submitted && name === 'name') {
+      if (!this.newCustomer.name.trim())
+        return 'Le nom du client est obligatoire.';
+      if (this.customerDuplicate) return 'Un client porte déjà ce nom.';
+    }
+    return null;
+  }
+
   saveCustomer() {
-    if (this.saving) return;
+    this.submitted = true;
+    this.toastMessage = null;
+    this.fieldErrors = {};
+
+    if (this.hasErrors || this.saving) return;
     this.saving = true;
 
     if (this.isEditing && this.editingId) {
@@ -166,12 +213,15 @@ export class CustomersComponent implements OnInit {
               detail: 'Client modifié.',
             });
           },
-          error: () => {
+          error: (err) => {
             this.saving = false;
+            const apiError = extractApiError(err);
+            this.toastMessage = apiError.message;
+            this.fieldErrors = apiError.fields;
             this.messageService.add({
               severity: 'error',
               summary: 'Erreur',
-              detail: 'La modification a échoué.',
+              detail: apiError.message,
             });
           },
         });
@@ -189,12 +239,15 @@ export class CustomersComponent implements OnInit {
             detail: 'Client créé.',
           });
         },
-        error: () => {
+        error: (err) => {
           this.saving = false;
+          const apiError = extractApiError(err);
+          this.toastMessage = apiError.message;
+          this.fieldErrors = apiError.fields;
           this.messageService.add({
             severity: 'error',
             summary: 'Erreur',
-            detail: 'La création a échoué.',
+            detail: apiError.message,
           });
         },
       });
@@ -219,12 +272,12 @@ export class CustomersComponent implements OnInit {
               detail: 'Client supprimé.',
             });
           },
-          error: () => {
+          error: (err) => {
+            const apiError = extractApiError(err);
             this.messageService.add({
               severity: 'error',
               summary: 'Erreur',
-              detail:
-                'Suppression impossible : ce client est utilisé dans une vente.',
+              detail: apiError.message,
             });
           },
         });

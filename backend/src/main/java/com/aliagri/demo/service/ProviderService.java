@@ -5,7 +5,10 @@ import com.aliagri.demo.dto.providerdto.ProviderResponse;
 import com.aliagri.demo.model.Provider;
 import com.aliagri.demo.repository.ProviderRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.util.List;
 
 @Service
@@ -22,13 +25,20 @@ public class ProviderService {
     }
 
     public ProviderResponse create(ProviderRequest request) {
-        Provider provider = new Provider(request.name(), request.phone());
+        if (providerRepository.findAll().stream().anyMatch(p -> p.getName().equalsIgnoreCase(request.name().trim()))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Un fournisseur porte déjà ce nom.");
+        }
+        Provider provider = new Provider(request.name().trim(), request.phone());
         return mapToResponse(providerRepository.save(provider));
     }
 
     public ProviderResponse update(Long id, ProviderRequest request) {
         Provider provider = requireProvider(id);
-        provider.setName(request.name());
+        if (providerRepository.findAll().stream()
+                .anyMatch(p -> p.getName().equalsIgnoreCase(request.name().trim()) && !p.getId().equals(id))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Un fournisseur porte déjà ce nom.");
+        }
+        provider.setName(request.name().trim());
         provider.setPhone(request.phone());
         return mapToResponse(providerRepository.save(provider));
     }
@@ -38,10 +48,12 @@ public class ProviderService {
     }
 
     private Provider requireProvider(Long id) {
-        return providerRepository.findById(id).orElseThrow(() -> new RuntimeException("Provider not found"));
+        return providerRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Fournisseur introuvable."));
     }
 
     private ProviderResponse mapToResponse(Provider provider) {
-        return new ProviderResponse(provider.getId(), provider.getName(), provider.getPhone(), provider.getCreatedAt());
+        return new ProviderResponse(provider.getId(), provider.getName(),
+                provider.getPhone(), provider.getCreatedAt());
     }
 }
