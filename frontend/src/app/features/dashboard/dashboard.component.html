@@ -1,4 +1,4 @@
-<p-toast position="bottom-right" [life]="4000"></p-toast>
+<p-toast position="center" [life]="4500"></p-toast>
 
 <!-- Page header -->
 <header class="page-head">
@@ -10,7 +10,7 @@
   <div class="head-actions">
     <div class="segmented" role="group" aria-label="Période">
       @for (p of periods; track p.key) {
-      <button type="button" [class.active]="period === p.key" [attr.aria-pressed]="period === p.key"
+      <button type="button" [class.active]="period() === p.key" [attr.aria-pressed]="period() === p.key"
         (click)="setPeriod(p.key)">{{ p.label }}</button>
       }
     </div>
@@ -21,7 +21,7 @@
 
 <!-- KPIs -->
 <section class="kpi-grid" aria-label="Indicateurs clés">
-  @for (kpi of kpis; track kpi.label) {
+  @for (kpi of kpis(); track kpi.label) {
   <article class="card kpi">
     <div class="kpi-top">
       <span class="kpi-label">{{ kpi.label }}</span>
@@ -60,22 +60,22 @@
         <p>Évolution sur la période sélectionnée</p>
       </div>
       <div class="legend">
-        <span><i class="dot sales"></i> Ventes <strong>{{ totals.sales }}</strong></span>
-        <span><i class="dot purchases"></i> Achats <strong>{{ totals.purchases }}</strong></span>
+        <span><i class="dot sales"></i> Ventes <strong>{{ totals().sales }}</strong></span>
+        <span><i class="dot purchases"></i> Achats <strong>{{ totals().purchases }}</strong></span>
       </div>
     </div>
 
     <div class="chart-wrap">
-      @if (hoverPoint; as hp) {
-      <div class="chart-tooltip" [style.left.%]="tooltipLeft">
+      @if (hoverPoint(); as hp) {
+      <div class="chart-tooltip" [style.left.%]="tooltipLeft()">
         <strong>{{ hp.label }}</strong>
         <span><i class="dot sales"></i> Ventes {{ dh(hp.sales) }}</span>
         <span><i class="dot purchases"></i> Achats {{ dh(hp.purchases) }}</span>
       </div>
       }
 
-      <svg class="chart-svg" [attr.viewBox]="'0 0 ' + chart.w + ' ' + chart.h" role="img"
-        [attr.aria-label]="'Ventes ' + totals.sales + ', achats ' + totals.purchases" (mouseleave)="hover = null">
+      <svg class="chart-svg" [attr.viewBox]="'0 0 ' + chart().w + ' ' + chart().h" role="img"
+        [attr.aria-label]="'Ventes ' + totals().sales + ', achats ' + totals().purchases" (mouseleave)="setHover(null)">
         <defs>
           <linearGradient id="salesFill" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#15803D" stop-opacity="0.18" />
@@ -83,29 +83,29 @@
           </linearGradient>
         </defs>
 
-        @for (g of chart.grid; track g.y) {
-        <line class="grid-line" [attr.x1]="chart.left" [attr.x2]="chart.w - chart.right" [attr.y1]="g.y"
+        @for (g of chart().grid; track g.y) {
+        <line class="grid-line" [attr.x1]="chart().left" [attr.x2]="chart().w - chart().right" [attr.y1]="g.y"
           [attr.y2]="g.y" />
-        <text class="axis-label" text-anchor="end" [attr.x]="chart.left - 10" [attr.y]="g.y + 4">{{ g.label }}</text>
+        <text class="axis-label" text-anchor="end" [attr.x]="chart().left - 10" [attr.y]="g.y + 4">{{ g.label }}</text>
         }
-        @for (l of chart.xLabels; track l.x) {
-        <text class="axis-label" text-anchor="middle" [attr.x]="l.x" [attr.y]="chart.h - 8">{{ l.label }}</text>
+        @for (l of chart().xLabels; track l.x) {
+        <text class="axis-label" text-anchor="middle" [attr.x]="l.x" [attr.y]="chart().h - 8">{{ l.label }}</text>
         }
 
-        <path [attr.d]="chart.salesArea" fill="url(#salesFill)" />
-        <path class="line purchases" pathLength="1" [attr.d]="chart.purchasesLine" />
-        <path class="line sales" pathLength="1" [attr.d]="chart.salesLine" />
+        <path [attr.d]="chart().salesArea" fill="url(#salesFill)" />
+        <path class="line purchases" pathLength="1" [attr.d]="chart().purchasesLine" />
+        <path class="line sales" pathLength="1" [attr.d]="chart().salesLine" />
 
-        @if (hoverPoint; as hp) {
-        <line class="guide" [attr.x1]="hp.x" [attr.x2]="hp.x" [attr.y1]="chart.top"
-          [attr.y2]="chart.h - chart.bottom" />
+        @if (hoverPoint(); as hp) {
+        <line class="guide" [attr.x1]="hp.x" [attr.x2]="hp.x" [attr.y1]="chart().top"
+          [attr.y2]="chart().h - chart().bottom" />
         <circle class="pt purchases" r="4.5" [attr.cx]="hp.x" [attr.cy]="hp.yPurchases" />
         <circle class="pt sales" r="4.5" [attr.cx]="hp.x" [attr.cy]="hp.ySales" />
         }
 
-        @for (p of chart.points; track p.x; let i = $index) {
-        <rect class="hit" [attr.x]="p.x - chart.colW / 2" [attr.y]="chart.top" [attr.width]="chart.colW"
-          [attr.height]="chart.h - chart.top - chart.bottom" (mouseenter)="hover = i" />
+        @for (p of chart().points; track p.x; let i = $index) {
+        <rect class="hit" [attr.x]="p.x - chart().colW / 2" [attr.y]="chart().top" [attr.width]="chart().colW"
+          [attr.height]="chart().h - chart().top - chart().bottom" (mouseenter)="setHover(i)" />
         }
       </svg>
     </div>
@@ -120,7 +120,7 @@
     </div>
 
     <ol class="top-list">
-      @for (p of topProducts; track p.name) {
+      @for (p of topProducts(); track p.name) {
       <li>
         <div class="top-row">
           <div>
@@ -147,9 +147,9 @@
       <a class="link" [routerLink]="routes.products">Voir les produits</a>
     </div>
 
-    @if (alerts.length) {
+    @if (alerts().length) {
     <ul class="alert-list">
-      @for (a of alerts; track a.name) {
+      @for (a of alerts(); track a.name) {
       <li>
         <div class="alert-name">
           <strong>{{ a.name }}</strong>
@@ -180,7 +180,7 @@
     </div>
 
     <ul class="activity-list">
-      @for (a of activity; track $index) {
+      @for (a of activity(); track $index) {
       <li>
         <span class="act-icon" [ngClass]="a.type">
           <i class="pi" [ngClass]="a.type === 'sale' ? 'pi-arrow-up-right' : 'pi-arrow-down-left'"></i>

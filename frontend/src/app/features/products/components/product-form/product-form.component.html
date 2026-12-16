@@ -1,0 +1,56 @@
+<p-dialog [visible]="visible" (visibleChange)="onVisibleChange($event)"
+  [header]="isEditing ? 'Modifier le produit' : 'Nouveau produit'" [modal]="true" [style]="{ width: '540px' }"
+  [draggable]="false" [resizable]="false" styleClass="premium-dialog">
+
+  <div class="modal-form">
+
+    <div class="form-group">
+      <label for="p-name">Nom du produit</label>
+      <input id="p-name" type="text" pInputText [(ngModel)]="values.name" placeholder="Ex. Pesticide Alpha"
+        [class.invalid]="errors.submitted && errors.get('name')" autocomplete="off" />
+      @if (errors.get('name')) { <small class="field-error">{{ errors.get('name') }}</small> }
+    </div>
+
+    <div class="form-group">
+      <label for="p-license">Numéro de licence</label>
+      <input id="p-license" type="text" pInputText [(ngModel)]="values.licenseNumber" placeholder="Ex. LIC-1234"
+        [class.invalid]="errors.submitted && errors.get('licenseNumber')" autocomplete="off" />
+      @if (errors.get('licenseNumber')) { <small class="field-error">{{ errors.get('licenseNumber') }}</small> }
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Catégorie</label>
+        <p-dropdown [options]="categories" [(ngModel)]="values.categoryId" optionLabel="name" optionValue="id"
+          placeholder="Choisir une catégorie" styleClass="aliagri-select" panelStyleClass="aliagri-select-panel"
+          appendTo="body" [class.invalid]="errors.submitted && errors.get('categoryId')"></p-dropdown>
+        @if (errors.get('categoryId')) { <small class="field-error">{{ errors.get('categoryId') }}</small> }
+      </div>
+
+      <div class="form-group">
+        <label>Unité</label>
+        <p-dropdown [options]="units" [(ngModel)]="values.unitId" optionLabel="name" optionValue="id"
+          placeholder="Choisir une unité" styleClass="aliagri-select" panelStyleClass="aliagri-select-panel"
+          appendTo="body" [class.invalid]="errors.submitted && errors.get('unitId')"></p-dropdown>
+        @if (errors.get('unitId')) { <small class="field-error">{{ errors.get('unitId') }}</small> }
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="p-stock">Quantité en stock</label>
+      <input id="p-stock" type="number" min="0" step="any" pInputText [(ngModel)]="values.stockQuantity"
+        [class.invalid]="errors.submitted && errors.get('stockQuantity')" />
+      @if (errors.get('stockQuantity')) { <small class="field-error">{{ errors.get('stockQuantity') }}</small> }
+    </div>
+
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="dialog-footer">
+      <button type="button" class="btn btn-secondary" (click)="onVisibleChange(false)">Annuler</button>
+      <button type="button" class="btn btn-primary" [disabled]="saving" (click)="submit()">
+        {{ saving ? 'Enregistrement…' : 'Enregistrer' }}
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>

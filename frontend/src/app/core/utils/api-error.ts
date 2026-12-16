@@ -1,10 +1,6 @@
+// frontend/src/app/core/utils/api-error.ts
 import { HttpErrorResponse } from '@angular/common/http';
 
-/**
- * Normalized error payload the UI can render.
- *   - message : toast summary (backend-provided, or a generic fallback)
- *   - fields  : per-input messages keyed by field name (backend @Valid map)
- */
 export interface ApiError {
   message: string;
   fields: Record<string, string>;
@@ -12,16 +8,6 @@ export interface ApiError {
 
 export const GENERIC_ERROR_MESSAGE = 'Une erreur est survenue.';
 
-/**
- * Extracts the backend's French message and field map from an HttpErrorResponse.
- *
- * Backend contract (verified by 122 passing tests):
- *   @Valid failure     -> 400 { message, fields: { <field>: <french> } }
- *   service 4xx        -> 404/409/400 { message: <french> }
- *   network / 5xx empty -> falls back to GENERIC_ERROR_MESSAGE
- *
- * Never throws. Always returns a valid ApiError.
- */
 export function extractApiError(err: unknown): ApiError {
   if (err instanceof HttpErrorResponse && isObject(err.error)) {
     const raw = err.error as Record<string, unknown>;

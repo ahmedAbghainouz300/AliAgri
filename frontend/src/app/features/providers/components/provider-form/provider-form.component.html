@@ -1,0 +1,28 @@
+<p-dialog [visible]="visible" (visibleChange)="onVisibleChange($event)"
+  [header]="isEditing ? 'Modifier le fournisseur' : 'Nouveau fournisseur'" [modal]="true" [style]="{ width: '500px' }"
+  [draggable]="false" [resizable]="false" styleClass="premium-dialog">
+
+  <div class="modal-form">
+    <div class="form-group">
+      <label for="p-name">Nom du fournisseur</label>
+      <input id="p-name" type="text" pInputText [(ngModel)]="values.name" placeholder="Ex. AgriSupply"
+        [class.invalid]="errors.submitted && errors.get('name')" autocomplete="off" />
+      @if (errors.get('name')) { <small class="field-error">{{ errors.get('name') }}</small> }
+    </div>
+
+    <div class="form-group">
+      <label for="p-phone">Téléphone</label>
+      <input id="p-phone" type="text" pInputText [(ngModel)]="values.phone" placeholder="Ex. 0600000000"
+        autocomplete="off" />
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="dialog-footer">
+      <button type="button" class="btn btn-secondary" (click)="onVisibleChange(false)">Annuler</button>
+      <button type="button" class="btn btn-primary" [disabled]="saving" (click)="submit()">
+        {{ saving ? 'Enregistrement…' : 'Enregistrer' }}
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>

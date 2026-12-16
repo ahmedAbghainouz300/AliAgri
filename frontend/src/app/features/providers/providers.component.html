@@ -1,4 +1,4 @@
-<p-toast position="bottom-right" [life]="4000"></p-toast>
+<p-toast position="center" [life]="4500"></p-toast>
 
 <header class="hero-header">
   <div class="hero-content">
@@ -22,8 +22,8 @@
     <div class="header-actions">
       <label class="search-box">
         <i class="pi pi-search"></i>
-        <input type="search" [(ngModel)]="searchText" (ngModelChange)="onSearch()" placeholder="Rechercher par nom"
-          aria-label="Rechercher un fournisseur" />
+        <input type="search" [ngModel]="searchText()" (ngModelChange)="onSearch($event)"
+          placeholder="Rechercher par nom" aria-label="Rechercher un fournisseur" />
       </label>
       <button type="button" class="btn btn-primary" (click)="showAddModal()">
         <i class="pi pi-plus"></i> Nouveau fournisseur
@@ -41,7 +41,7 @@
         </tr>
       </thead>
       <tbody>
-        @if (loading) {
+        @if (facade.loading()) {
         @for (i of [1, 2, 3]; track i) {
         <tr>
           <td>
@@ -56,16 +56,16 @@
         </tr>
         }
         } @else {
-        @for (p of pagedProviders; track p.id) {
+        @for (p of pager.paged(); track p.id) {
         <tr app-provider-row [provider]="p" (edit)="showEditModal($event)" (delete)="confirmDelete($event)"></tr>
         } @empty {
         <tr>
           <td colspan="3">
             <div class="empty-state">
               <i class="pi pi-truck"></i>
-              @if (searchText) {
+              @if (searchText()) {
               <strong>Aucun résultat</strong>
-              <span>Aucun fournisseur ne correspond à « {{ searchText }} ».</span>
+              <span>Aucun fournisseur ne correspond à « {{ searchText() }} ».</span>
               } @else {
               <strong>Aucun fournisseur pour le moment</strong>
               <span>Ajoutez votre premier fournisseur pour commencer.</span>
@@ -83,8 +83,8 @@
   <div class="table-footer">
     <div class="d-flex align-items-center gap-3">
       <span>
-        @if (filteredProvidersList.length) {
-        {{ rangeStart }}–{{ rangeEnd }} sur {{ filteredProvidersList.length }} fournisseurs
+        @if (pager.total()) {
+        {{ pager.rangeStart() }}–{{ pager.rangeEnd() }} sur {{ pager.total() }} fournisseurs
         } @else {
         0 fournisseur
         }
@@ -92,56 +92,31 @@
 
       <div style="display: flex; align-items: center; gap: 8px; margin-left: 16px;">
         <span class="text-muted" style="font-size: 12px;">Lignes par page:</span>
-        <p-dropdown [options]="pageSizeOptions" [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange($event)"
-          styleClass="aliagri-select" [style]="{ width: '80px', height: '34px' }" appendTo="body">
+        <p-dropdown [options]="pager.pageSizeOptions" [ngModel]="pager.pageSize()"
+          (ngModelChange)="pager.setPageSize($event)" styleClass="aliagri-select"
+          [style]="{ width: '80px', height: '34px' }" appendTo="body">
         </p-dropdown>
       </div>
     </div>
 
-    @if (totalPages > 1) {
+    @if (pager.totalPages() > 1) {
     <nav class="pagination" aria-label="Pagination">
-      <button type="button" class="page-btn" [disabled]="page === 1" (click)="goTo(page - 1)"
+      <button type="button" class="page-btn" [disabled]="pager.page() === 1" (click)="pager.goTo(pager.page() - 1)"
         aria-label="Page précédente"><i class="pi pi-chevron-left"></i></button>
-      @for (n of pages; track n) {
-      <button type="button" class="page-btn" [class.active]="n === page"
-        [attr.aria-current]="n === page ? 'page' : null" (click)="goTo(n)">{{ n }}</button>
+      @for (n of pager.pages(); track n) {
+      <button type="button" class="page-btn" [class.active]="n === pager.page()"
+        [attr.aria-current]="n === pager.page() ? 'page' : null" (click)="pager.goTo(n)">{{ n }}</button>
       }
-      <button type="button" class="page-btn" [disabled]="page === totalPages" (click)="goTo(page + 1)"
-        aria-label="Page suivante"><i class="pi pi-chevron-right"></i></button>
+      <button type="button" class="page-btn" [disabled]="pager.page() === pager.totalPages()"
+        (click)="pager.goTo(pager.page() + 1)" aria-label="Page suivante"><i class="pi pi-chevron-right"></i></button>
     </nav>
     }
   </div>
 </section>
 
-<!-- Add / edit dialog -->
-<p-dialog [header]="isEditing ? 'Modifier le fournisseur' : 'Nouveau fournisseur'" [(visible)]="displayModal"
-  [modal]="true" [style]="{ width: '500px' }" [draggable]="false" [resizable]="false" styleClass="premium-dialog">
-
-  <div class="modal-form">
-    <div class="form-group">
-      <label for="p-name">Nom du fournisseur</label>
-      <input id="p-name" type="text" pInputText [(ngModel)]="newProvider.name" placeholder="Ex. AgriSupply"
-        [class.invalid]="submitted && fieldError('name')" autocomplete="off" />
-      @if (fieldError('name')) {
-      <small class="field-error">{{ fieldError('name') }}</small>
-      }
-    </div>
-
-    <div class="form-group">
-      <label for="p-phone">Téléphone</label>
-      <input id="p-phone" type="text" pInputText [(ngModel)]="newProvider.phone" placeholder="Ex. 0600000000"
-        autocomplete="off" />
-    </div>
-  </div>
-
-  <ng-template pTemplate="footer">
-    <div class="dialog-footer">
-      <button type="button" class="btn btn-secondary" (click)="displayModal = false">Annuler</button>
-      <button type="button" class="btn btn-primary" [disabled]="saving" (click)="saveProvider()">
-        {{ saving ? 'Enregistrement…' : 'Enregistrer' }}
-      </button>
-    </div>
-  </ng-template>
-</p-dialog>
+<app-provider-form [visible]="displayModal" [isEditing]="isEditing" [initial]="initialValues" [editingId]="editingId"
+  [providers]="facade.providers()" [saving]="facade.saving()" [apiError]="formApiError" (save)="onSave($event)"
+  (cancel)="displayModal = false">
+</app-provider-form>
 
 <p-confirmDialog></p-confirmDialog>

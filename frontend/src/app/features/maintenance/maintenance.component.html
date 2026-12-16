@@ -1,7 +1,5 @@
-<!-- Toast Notifications -->
-<p-toast position="bottom-right" [life]="4000"></p-toast>
+<p-toast position="center" [life]="4500"></p-toast>
 
-<!-- Hero -->
 <header class="hero-header">
   <div class="hero-content">
     <div class="hero-icon"><i class="pi pi-cog"></i></div>
@@ -12,21 +10,19 @@
   </div>
 </header>
 
-<!-- Tabs -->
 <div class="tabs-container" role="tablist" aria-label="Données de référence">
   <button type="button" role="tab" class="tab-btn" [class.active]="activeTab === 'categories'"
     [attr.aria-selected]="activeTab === 'categories'" (click)="setTab('categories')">
     <i class="pi pi-th-large"></i> Catégories
-    <span class="tab-count">{{ categories.length }}</span>
+    <span class="tab-count">{{ facade.categories().length }}</span>
   </button>
   <button type="button" role="tab" class="tab-btn" [class.active]="activeTab === 'units'"
     [attr.aria-selected]="activeTab === 'units'" (click)="setTab('units')">
     <i class="pi pi-chart-bar"></i> Unités de mesure
-    <span class="tab-count">{{ units.length }}</span>
+    <span class="tab-count">{{ facade.units().length }}</span>
   </button>
 </div>
 
-<!-- ============ CATEGORIES ============ -->
 @if (activeTab === 'categories') {
 <section class="management-card" role="tabpanel">
   <div class="card-header-premium">
@@ -40,8 +36,8 @@
     <div class="header-actions">
       <label class="search-box">
         <i class="pi pi-search"></i>
-        <input type="search" [(ngModel)]="search" placeholder="Rechercher une catégorie"
-          aria-label="Rechercher une catégorie" />
+        <input type="search" [ngModel]="search()" (ngModelChange)="onSearch($event)"
+          placeholder="Rechercher une catégorie" />
       </label>
       <button type="button" class="btn btn-primary" (click)="showAddCategory()">
         <i class="pi pi-plus"></i> Ajouter une catégorie
@@ -54,38 +50,23 @@
       <thead>
         <tr>
           <th>Nom</th>
-          <th>Description</th>
           <th class="col-actions">Actions</th>
         </tr>
       </thead>
       <tbody>
-        @if (loading) {
+        @if (facade.loading()) {
         @for (i of [1, 2, 3]; track i) {
         <tr>
           <td>
             <div class="skeleton" style="width: 180px; height: 40px"></div>
-          </td>
-          <td>
-            <div class="skeleton" style="width: 240px; height: 14px"></div>
           </td>
           <td class="col-actions">
             <div class="skeleton" style="width: 180px; height: 34px; margin-left: auto"></div>
           </td>
         </tr>
         }
-        } @else if (loadError) {
-        <tr>
-          <td colspan="3">
-            <div class="empty-state">
-              <i class="pi pi-exclamation-circle"></i>
-              <strong>Chargement impossible</strong>
-              <span>Vérifiez votre connexion puis réessayez.</span>
-              <button type="button" class="btn btn-secondary btn-sm" (click)="loadData(true)">Réessayer</button>
-            </div>
-          </td>
-        </tr>
         } @else {
-        @for (cat of filteredCategories; track cat.id) {
+        @for (cat of categoryPager.paged(); track cat.id) {
         <tr>
           <td>
             <div class="row-product">
@@ -93,15 +74,12 @@
               <strong>{{ cat.name }}</strong>
             </div>
           </td>
-          <td class="cell-desc">
-            @if (describe(cat); as d) { {{ d }} } @else { <span class="dash">—</span> }
-          </td>
           <td class="col-actions">
             <div class="action-buttons">
               <button type="button" class="btn btn-secondary btn-sm" (click)="showEditCategory(cat)">
                 <i class="pi pi-pencil"></i> Modifier
               </button>
-              <button type="button" class="btn btn-danger btn-sm" (click)="deleteCategory(cat)">
+              <button type="button" class="btn btn-danger btn-sm" (click)="confirmDeleteCategory(cat)">
                 <i class="pi pi-trash"></i> Supprimer
               </button>
             </div>
@@ -109,16 +87,11 @@
         </tr>
         } @empty {
         <tr>
-          <td colspan="3">
+          <td colspan="2">
             <div class="empty-state">
               <i class="pi pi-inbox"></i>
-              @if (search) {
-              <strong>Aucun résultat</strong>
-              <span>Aucune catégorie ne correspond à « {{ search }} ».</span>
-              } @else {
-              <strong>Aucune catégorie pour le moment</strong>
-              <span>Ajoutez votre première catégorie pour organiser vos produits.</span>
-              }
+              <strong>Aucune catégorie</strong>
+              <span>Ajoutez votre première catégorie.</span>
             </div>
           </td>
         </tr>
@@ -127,18 +100,9 @@
       </tbody>
     </table>
   </div>
-
-  <div class="table-footer">
-    <span><i class="pi pi-info-circle"></i>
-      {{ filteredCategories.length }}
-      {{ filteredCategories.length > 1 ? 'catégories affichées' : 'catégorie affichée' }}
-      @if (search) { sur {{ categories.length }} }
-    </span>
-  </div>
 </section>
 }
 
-<!-- ============ UNITS ============ -->
 @if (activeTab === 'units') {
 <section class="management-card" role="tabpanel">
   <div class="card-header-premium">
@@ -152,8 +116,8 @@
     <div class="header-actions">
       <label class="search-box">
         <i class="pi pi-search"></i>
-        <input type="search" [(ngModel)]="search" placeholder="Rechercher une unité"
-          aria-label="Rechercher une unité" />
+        <input type="search" [ngModel]="search()" (ngModelChange)="onSearch($event)"
+          placeholder="Rechercher une unité" />
       </label>
       <button type="button" class="btn btn-primary" (click)="showAddUnit()">
         <i class="pi pi-plus"></i> Ajouter une unité
@@ -170,7 +134,7 @@
         </tr>
       </thead>
       <tbody>
-        @if (loading) {
+        @if (facade.loading()) {
         @for (i of [1, 2, 3]; track i) {
         <tr>
           <td>
@@ -181,19 +145,8 @@
           </td>
         </tr>
         }
-        } @else if (loadError) {
-        <tr>
-          <td colspan="2">
-            <div class="empty-state">
-              <i class="pi pi-exclamation-circle"></i>
-              <strong>Chargement impossible</strong>
-              <span>Vérifiez votre connexion puis réessayez.</span>
-              <button type="button" class="btn btn-secondary btn-sm" (click)="loadData(true)">Réessayer</button>
-            </div>
-          </td>
-        </tr>
         } @else {
-        @for (unit of filteredUnits; track unit.id) {
+        @for (unit of unitPager.paged(); track unit.id) {
         <tr>
           <td>
             <div class="row-product">
@@ -206,7 +159,7 @@
               <button type="button" class="btn btn-secondary btn-sm" (click)="showEditUnit(unit)">
                 <i class="pi pi-pencil"></i> Modifier
               </button>
-              <button type="button" class="btn btn-danger btn-sm" (click)="deleteUnit(unit)">
+              <button type="button" class="btn btn-danger btn-sm" (click)="confirmDeleteUnit(unit)">
                 <i class="pi pi-trash"></i> Supprimer
               </button>
             </div>
@@ -217,13 +170,8 @@
           <td colspan="2">
             <div class="empty-state">
               <i class="pi pi-inbox"></i>
-              @if (search) {
-              <strong>Aucun résultat</strong>
-              <span>Aucune unité ne correspond à « {{ search }} ».</span>
-              } @else {
-              <strong>Aucune unité pour le moment</strong>
+              <strong>Aucune unité</strong>
               <span>Ajoutez une unité comme kg, L ou unité.</span>
-              }
             </div>
           </td>
         </tr>
@@ -232,61 +180,17 @@
       </tbody>
     </table>
   </div>
-
-  <div class="table-footer">
-    <span><i class="pi pi-info-circle"></i>
-      {{ filteredUnits.length }} {{ filteredUnits.length > 1 ? 'unités affichées' : 'unité affichée' }}
-      @if (search) { sur {{ units.length }} }
-    </span>
-  </div>
 </section>
 }
 
-<!-- ============ DIALOGS ============ -->
-<p-dialog [(visible)]="displayCategoryModal"
-  [header]="isEditingCategory ? 'Modifier la catégorie' : 'Nouvelle catégorie'" [modal]="true"
-  [style]="{ width: '420px' }" styleClass="premium-dialog">
-  <div class="modal-form">
-    <div class="form-group">
-      <label for="category-name">Nom de la catégorie</label>
-      <input id="category-name" type="text" pInputText [(ngModel)]="newCategory.name" placeholder="Ex. Pesticide"
-        [class.invalid]="submittedCategory && fieldErrorCategory('name')" (keyup.enter)="saveCategory()"
-        autocomplete="off" />
-      @if (fieldErrorCategory('name')) {
-      <small class="field-error">{{ fieldErrorCategory('name') }}</small>
-      }
-    </div>
-  </div>
-  <ng-template pTemplate="footer">
-    <div class="dialog-footer">
-      <button type="button" class="btn btn-secondary" (click)="displayCategoryModal = false">Annuler</button>
-      <button type="button" class="btn btn-primary" [disabled]="saving" (click)="saveCategory()">
-        {{ saving ? 'Enregistrement…' : 'Enregistrer' }}
-      </button>
-    </div>
-  </ng-template>
-</p-dialog>
+<app-category-form [visible]="catModal" [isEditing]="catIsEditing" [initial]="catInitial" [editingId]="catEditingId"
+  [categories]="facade.categories()" [saving]="facade.saving()" [apiError]="catApiError" (save)="onSaveCategory($event)"
+  (cancel)="catModal = false">
+</app-category-form>
 
-<p-dialog [(visible)]="displayUnitModal" [header]="isEditingUnit ? 'Modifier l\'unité' : 'Nouvelle unité'"
-  [modal]="true" [style]="{ width: '420px' }" styleClass="premium-dialog">
-  <div class="modal-form">
-    <div class="form-group">
-      <label for="unit-name">Nom de l'unité</label>
-      <input id="unit-name" type="text" pInputText [(ngModel)]="newUnit.name" placeholder="Ex. kg"
-        [class.invalid]="submittedUnit && fieldErrorUnit('name')" (keyup.enter)="saveUnit()" autocomplete="off" />
-      @if (fieldErrorUnit('name')) {
-      <small class="field-error">{{ fieldErrorUnit('name') }}</small>
-      }
-    </div>
-  </div>
-  <ng-template pTemplate="footer">
-    <div class="dialog-footer">
-      <button type="button" class="btn btn-secondary" (click)="displayUnitModal = false">Annuler</button>
-      <button type="button" class="btn btn-primary" [disabled]="saving" (click)="saveUnit()">
-        {{ saving ? 'Enregistrement…' : 'Enregistrer' }}
-      </button>
-    </div>
-  </ng-template>
-</p-dialog>
+<app-unit-form [visible]="unitModal" [isEditing]="unitIsEditing" [initial]="unitInitial" [editingId]="unitEditingId"
+  [units]="facade.units()" [saving]="facade.saving()" [apiError]="unitApiError" (save)="onSaveUnit($event)"
+  (cancel)="unitModal = false">
+</app-unit-form>
 
 <p-confirmDialog></p-confirmDialog>

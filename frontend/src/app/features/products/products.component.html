@@ -1,4 +1,4 @@
-<p-toast position="bottom-right" [life]="4000"></p-toast>
+<p-toast position="center" [life]="4500"></p-toast>
 
 <header class="page-head">
   <div>
@@ -6,7 +6,7 @@
     <p>Gérez votre catalogue, vos numéros de licence et vos niveaux de stock.</p>
   </div>
   <div class="head-actions">
-    <button type="button" class="btn btn-secondary" [disabled]="!filtered.length" (click)="exportCsv()">
+    <button type="button" class="btn btn-secondary" [disabled]="!pager.items().length" (click)="exportCsv()">
       <i class="pi pi-download"></i> Exporter
     </button>
     <button type="button" class="btn btn-primary" (click)="showAddModal()">
@@ -16,9 +16,9 @@
 </header>
 
 <section class="summary-grid" aria-label="Résumé du stock">
-  @for (s of summary; track s.key) {
-  <button type="button" class="card summary-card" [class.active]="statusFilter === s.key"
-    [attr.aria-pressed]="statusFilter === s.key" (click)="setStatus(s.key)">
+  @for (s of summary(); track s.key) {
+  <button type="button" class="card summary-card" [class.active]="statusFilter() === s.key"
+    [attr.aria-pressed]="statusFilter() === s.key" (click)="setStatus(s.key)">
     <span class="icon-chip" [ngClass]="s.tone"><i class="pi" [ngClass]="s.icon"></i></span>
     <span class="summary-text">
       <span class="summary-label">{{ s.label }}</span>
@@ -32,18 +32,18 @@
   <div class="toolbar">
     <label class="search-box">
       <i class="pi pi-search"></i>
-      <input type="search" [ngModel]="searchText" (ngModelChange)="onSearch($event)"
+      <input type="search" [ngModel]="searchText()" (ngModelChange)="onSearch($event)"
         placeholder="Nom ou numéro de licence" aria-label="Rechercher un produit" />
     </label>
 
     <div class="toolbar-filter">
-      <p-dropdown [options]="categories" [ngModel]="categoryFilter" (ngModelChange)="setCategory($event)"
+      <p-dropdown [options]="facade.categories()" [ngModel]="categoryFilter()" (ngModelChange)="setCategory($event)"
         optionLabel="name" optionValue="id" placeholder="Toutes les catégories" [showClear]="true"
         styleClass="aliagri-select" panelStyleClass="aliagri-select-panel" appendTo="body">
       </p-dropdown>
     </div>
 
-    @if (hasFilters) {
+    @if (hasFilters()) {
     <button type="button" class="link-btn" (click)="resetFilters()">
       <i class="pi pi-filter-slash"></i> Réinitialiser
     </button>
@@ -55,13 +55,13 @@
       <thead>
         <tr>
           <th>
-            <button type="button" class="th-sort" [class.sorted]="sortKey === 'name'" (click)="sortBy('name')">
+            <button type="button" class="th-sort" [class.sorted]="sortKey() === 'name'" (click)="sortBy('name')">
               Produit <i class="pi" [ngClass]="sortIcon('name')"></i>
             </button>
           </th>
           <th>Catégorie</th>
           <th>
-            <button type="button" class="th-sort" [class.sorted]="sortKey === 'stock'" (click)="sortBy('stock')">
+            <button type="button" class="th-sort" [class.sorted]="sortKey() === 'stock'" (click)="sortBy('stock')">
               Stock <i class="pi" [ngClass]="sortIcon('stock')"></i>
             </button>
           </th>
@@ -70,7 +70,7 @@
         </tr>
       </thead>
       <tbody>
-        @if (loading) {
+        @if (facade.loading()) {
         @for (i of [1, 2, 3, 4, 5]; track i) {
         <tr class="skeleton-row">
           <td>
@@ -90,19 +90,8 @@
           </td>
         </tr>
         }
-        } @else if (loadError) {
-        <tr>
-          <td colspan="5">
-            <div class="empty-state">
-              <i class="pi pi-exclamation-circle"></i>
-              <strong>Chargement impossible</strong>
-              <span>Vérifiez votre connexion puis réessayez.</span>
-              <button type="button" class="btn btn-secondary btn-sm" (click)="loadProducts(true)">Réessayer</button>
-            </div>
-          </td>
-        </tr>
         } @else {
-        @for (p of paged; track p.id) {
+        @for (p of pager.paged(); track p.id) {
         <tr app-product-row [product]="p" [categoryName]="categoryName(p.categoryId)" [unitName]="unitName(p)"
           (edit)="showEditModal($event)" (delete)="confirmDelete($event)"></tr>
         } @empty {
@@ -110,7 +99,7 @@
           <td colspan="5">
             <div class="empty-state">
               <i class="pi pi-inbox"></i>
-              @if (hasFilters) {
+              @if (hasFilters()) {
               <strong>Aucun résultat</strong>
               <span>Aucun produit ne correspond à vos filtres.</span>
               <button type="button" class="btn btn-secondary btn-sm" (click)="resetFilters()">Réinitialiser les
@@ -131,83 +120,31 @@
 
   <div class="table-footer">
     <span>
-      @if (filtered.length) {
-      {{ rangeStart }}–{{ rangeEnd }} sur {{ filtered.length }} produit{{ filtered.length > 1 ? 's' : '' }}
+      @if (pager.total()) {
+      {{ pager.rangeStart() }}–{{ pager.rangeEnd() }} sur {{ pager.total() }} produit{{ pager.total() > 1 ? 's' : '' }}
       } @else {
       0 produit
       }
     </span>
 
-    @if (totalPages > 1) {
+    @if (pager.totalPages() > 1) {
     <nav class="pagination" aria-label="Pagination">
-      <button type="button" class="page-btn" [disabled]="page === 1" (click)="goTo(page - 1)"
+      <button type="button" class="page-btn" [disabled]="pager.page() === 1" (click)="pager.goTo(pager.page() - 1)"
         aria-label="Page précédente"><i class="pi pi-chevron-left"></i></button>
-      @for (n of pages; track n) {
-      <button type="button" class="page-btn" [class.active]="n === page"
-        [attr.aria-current]="n === page ? 'page' : null" (click)="goTo(n)">{{ n }}</button>
+      @for (n of pager.pages(); track n) {
+      <button type="button" class="page-btn" [class.active]="n === pager.page()"
+        [attr.aria-current]="n === pager.page() ? 'page' : null" (click)="pager.goTo(n)">{{ n }}</button>
       }
-      <button type="button" class="page-btn" [disabled]="page === totalPages" (click)="goTo(page + 1)"
-        aria-label="Page suivante"><i class="pi pi-chevron-right"></i></button>
+      <button type="button" class="page-btn" [disabled]="pager.page() === pager.totalPages()"
+        (click)="pager.goTo(pager.page() + 1)" aria-label="Page suivante"><i class="pi pi-chevron-right"></i></button>
     </nav>
     }
   </div>
 </section>
 
-<p-dialog [header]="isEditing ? 'Modifier le produit' : 'Nouveau produit'" [(visible)]="displayModal" [modal]="true"
-  [style]="{ width: '540px' }" [draggable]="false" [resizable]="false" styleClass="premium-dialog">
-
-  <div class="modal-form">
-
-    <div class="form-group">
-      <label for="p-name">Nom du produit</label>
-      <input id="p-name" type="text" pInputText [(ngModel)]="newProduct.name" placeholder="Ex. Pesticide Alpha"
-        [class.invalid]="submitted && fieldError('name')" autocomplete="off" />
-      @if (fieldError('name')) { <small class="field-error">{{ fieldError('name') }}</small> }
-    </div>
-
-    <div class="form-group">
-      <label for="p-license">Numéro de licence</label>
-      <input id="p-license" type="text" pInputText [(ngModel)]="newProduct.licenseNumber" placeholder="Ex. LIC-1234"
-        [class.invalid]="submitted && (fieldError('licenseNumber') || licenseDuplicate)" autocomplete="off" />
-      @if (fieldError('licenseNumber')) { <small class="field-error">{{ fieldError('licenseNumber') }}</small> }
-      @else if (licenseDuplicate) { <small class="field-error">Ce numéro de licence est déjà utilisé.</small> }
-    </div>
-
-    <div class="form-row">
-      <div class="form-group">
-        <label>Catégorie</label>
-        <p-dropdown [options]="categories" [(ngModel)]="newProduct.categoryId" optionLabel="name" optionValue="id"
-          placeholder="Choisir une catégorie" styleClass="aliagri-select" panelStyleClass="aliagri-select-panel"
-          appendTo="body"></p-dropdown>
-        @if (fieldError('categoryId')) { <small class="field-error">{{ fieldError('categoryId') }}</small> }
-      </div>
-
-      <div class="form-group">
-        <label>Unité</label>
-        <p-dropdown [options]="units" [(ngModel)]="newProduct.unitId" optionLabel="name" optionValue="id"
-          placeholder="Choisir une unité" styleClass="aliagri-select" panelStyleClass="aliagri-select-panel"
-          appendTo="body"></p-dropdown>
-        @if (fieldError('unitId')) { <small class="field-error">{{ fieldError('unitId') }}</small> }
-      </div>
-    </div>
-
-    <div class="form-group">
-      <label for="p-stock">Quantité en stock</label>
-      <input id="p-stock" type="number" min="0" step="any" pInputText [(ngModel)]="newProduct.stockQuantity"
-        [class.invalid]="submitted && fieldError('stockQuantity')" />
-      @if (fieldError('stockQuantity')) { <small class="field-error">{{ fieldError('stockQuantity') }}</small> }
-    </div>
-
-  </div>
-
-  <ng-template pTemplate="footer">
-    <div class="dialog-footer">
-      <button type="button" class="btn btn-secondary" (click)="displayModal = false">Annuler</button>
-      <button type="button" class="btn btn-primary" [disabled]="saving" (click)="saveProduct()">
-        {{ saving ? 'Enregistrement…' : 'Enregistrer' }}
-      </button>
-    </div>
-  </ng-template>
-</p-dialog>
+<app-product-form [visible]="displayModal" [isEditing]="isEditing" [initial]="initialValues" [editingId]="editingId"
+  [products]="facade.products()" [categories]="facade.categories()" [units]="facade.units()" [saving]="facade.saving()"
+  [apiError]="formApiError" (save)="onSave($event)" (cancel)="displayModal = false">
+</app-product-form>
 
 <p-confirmDialog></p-confirmDialog>

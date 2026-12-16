@@ -1,0 +1,22 @@
+<p-dialog [visible]="visible" (visibleChange)="onVisibleChange($event)"
+  [header]="isEditing ? 'Modifier l\'unité' : 'Nouvelle unité'" [modal]="true" [style]="{ width: '420px' }"
+  styleClass="premium-dialog">
+
+  <div class="modal-form">
+    <div class="form-group">
+      <label for="unit-name">Nom de l'unité</label>
+      <input id="unit-name" type="text" pInputText [(ngModel)]="values.name" placeholder="Ex. kg"
+        [class.invalid]="errors.submitted && errors.get('name')" (keyup.enter)="submit()" autocomplete="off" />
+      @if (errors.get('name')) { <small class="field-error">{{ errors.get('name') }}</small> }
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="dialog-footer">
+      <button type="button" class="btn btn-secondary" (click)="onVisibleChange(false)">Annuler</button>
+      <button type="button" class="btn btn-primary" [disabled]="saving" (click)="submit()">
+        {{ saving ? 'Enregistrement…' : 'Enregistrer' }}
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>

@@ -1,0 +1,11 @@
+.field-error {
+  display: block;
+  margin-top: 4px;
+  color: #D94848;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.invalid {
+  border: 1px solid #D94848 !important;
+}
